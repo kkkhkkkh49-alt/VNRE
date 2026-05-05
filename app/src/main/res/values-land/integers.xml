@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Landscape column counts - 5 columns makes buttons narrower to allow more scrolling space -->
+    <integer name="wordbank_columns">5</integer>
+</resources>

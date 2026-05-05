@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Landscape orientation - Professional scaling system -->
+    
+    <!-- Typography Scale - Landscape optimized (0.9x scale) -->
+    <dimen name="display_large_text_size">51sp</dimen>
+    <dimen name="display_medium_text_size">41sp</dimen>
+    <dimen name="display_small_text_size">32sp</dimen>
+    <dimen name="headline_large_text_size">29sp</dimen>
+    <dimen name="headline_medium_text_size">25sp</dimen>
+    <dimen name="headline_small_text_size">22sp</dimen>
+    <dimen name="title_large_text_size">20sp</dimen>
+    <dimen name="title_medium_text_size">18sp</dimen>
+    <dimen name="title_small_text_size">16sp</dimen>
+    <dimen name="body_large_text_size">14sp</dimen>
+    <dimen name="body_medium_text_size">13sp</dimen>
+    <dimen name="body_small_text_size">11sp</dimen>
+    <dimen name="label_large_text_size">13sp</dimen>
+    <dimen name="label_medium_text_size">11sp</dimen>
+    <dimen name="label_small_text_size">10sp</dimen>
+
+    <!-- Component Heights - Landscape optimized -->
+    <dimen name="button_height_large">48dp</dimen>
+    <dimen name="button_height_medium">40dp</dimen>
+    <dimen name="button_height_small">36dp</dimen>
+    <dimen name="button_height_tiny">28dp</dimen>
+
+    <!-- Spacing Scale - Landscape optimized (0.75x scale) -->
+    <dimen name="spacing_0">0dp</dimen>
+    <dimen name="spacing_1">3dp</dimen>
+    <dimen name="spacing_2">6dp</dimen>
+    <dimen name="spacing_3">9dp</dimen>
+    <dimen name="spacing_4">12dp</dimen>
+    <dimen name="spacing_5">15dp</dimen>
+    <dimen name="spacing_6">18dp</dimen>
+    <dimen name="spacing_8">24dp</dimen>
+    <dimen name="spacing_10">30dp</dimen>
+    <dimen name="spacing_12">36dp</dimen>
+    <dimen name="spacing_16">48dp</dimen>
+    <dimen name="spacing_20">60dp</dimen>
+
+    <!-- Component Dimensions - Landscape optimized -->
+    <dimen name="corner_radius_small">3dp</dimen>
+    <dimen name="corner_radius_medium">6dp</dimen>
+    <dimen name="corner_radius_large">9dp</dimen>
+    <dimen name="corner_radius_extra_large">12dp</dimen>
+
+    <dimen name="stroke_width_thin">1dp</dimen>
+    <dimen name="stroke_width_medium">2dp</dimen>
+    <dimen name="stroke_width_thick">3dp</dimen>
+
+    <!-- Game-specific Components - Landscape optimized -->
+    <dimen name="panel_button_width">48dp</dimen>
+    <dimen name="panel_button_height">180dp</dimen>
+    <dimen name="coffee_button_width">64dp</dimen>
+    <dimen name="coffee_button_height">48dp</dimen>
+    <dimen name="overlay_width">280dp</dimen>
+    <dimen name="overlay_max_width">320dp</dimen>
+
+    <!-- Status Bar -->
+    <dimen name="status_bar_height">48dp</dimen>
+    <dimen name="status_bar_padding">6dp</dimen>
+
+    <!-- Game UI Elements - Landscape optimized -->
+    <dimen name="document_details_width">200dp</dimen>
+    <dimen name="document_details_max_width">240dp</dimen>
+    <dimen name="document_button_width">100dp</dimen>
+    <dimen name="document_button_height">40dp</dimen>
+    <dimen name="email_button_width">120dp</dimen>
+    <dimen name="email_button_height">40dp</dimen>
+
+    <!-- Card and Container dimensions - Landscape optimized -->
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="card_elevation_raised">6dp</dimen>
+    <dimen name="card_corner_radius">6dp</dimen>
+
+    <!-- Icon sizes - Landscape optimized -->
+    <dimen name="icon_size_small">14dp</dimen>
+    <dimen name="icon_size_medium">20dp</dimen>
+    <dimen name="icon_size_large">28dp</dimen>
+    <dimen name="icon_size_extra_large">40dp</dimen>
+
+    <!-- Legacy aliases for backward compatibility -->
+    <dimen name="tiny_margin">3dp</dimen>
+    <dimen name="small_margin">6dp</dimen>
+    <dimen name="medium_margin">12dp</dimen>
+    <dimen name="large_margin">18dp</dimen>
+    <dimen name="extra_large_margin">24dp</dimen>
+
+    <dimen name="tiny_padding">3dp</dimen>
+    <dimen name="small_padding">6dp</dimen>
+    <dimen name="medium_padding">12dp</dimen>
+    <dimen name="large_padding">18dp</dimen>
+    <dimen name="extra_large_padding">24dp</dimen>
+
+    <dimen name="title_text_size">41sp</dimen>
+    <dimen name="subtitle_text_size">18sp</dimen>
+    <dimen name="button_text_size_large">16sp</dimen>
+    <dimen name="button_text_size_medium">14sp</dimen>
+    <dimen name="button_text_size_small">13sp</dimen>
+    <dimen name="small_text_size">11sp</dimen>
+    <dimen name="medium_text_size">14sp</dimen>
+    <dimen name="large_text_size">18sp</dimen>
+    <dimen name="header_text_size">22sp</dimen>
+</resources>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Typography Scale - Based on Material Design 3 typography system -->
+    <dimen name="display_large_text_size">57sp</dimen>
+    <dimen name="display_medium_text_size">45sp</dimen>
+    <dimen name="display_small_text_size">36sp</dimen>
+    <dimen name="headline_large_text_size">32sp</dimen>
+    <dimen name="headline_medium_text_size">28sp</dimen>
+    <dimen name="headline_small_text_size">24sp</dimen>
+    <dimen name="title_large_text_size">22sp</dimen>
+    <dimen name="title_medium_text_size">20sp</dimen>
+    <dimen name="title_small_text_size">18sp</dimen>
+    <dimen name="body_large_text_size">16sp</dimen>
+    <dimen name="body_medium_text_size">14sp</dimen>
+    <dimen name="body_small_text_size">12sp</dimen>
+    <dimen name="label_large_text_size">14sp</dimen>
+    <dimen name="label_medium_text_size">12sp</dimen>
+    <dimen name="label_small_text_size">11sp</dimen>
+
+    <!-- Legacy Aliases for backward compatibility -->
+    <dimen name="title_text_size">@dimen/display_medium_text_size</dimen>
+    <dimen name="subtitle_text_size">@dimen/title_medium_text_size</dimen>
+    <dimen name="button_text_size_large">@dimen/title_small_text_size</dimen>
+    <dimen name="button_text_size_medium">@dimen/body_large_text_size</dimen>
+    <dimen name="button_text_size_small">@dimen/body_medium_text_size</dimen>
+    <dimen name="small_text_size">@dimen/body_small_text_size</dimen>
+    <dimen name="medium_text_size">@dimen/body_large_text_size</dimen>
+    <dimen name="large_text_size">@dimen/title_medium_text_size</dimen>
+    <dimen name="header_text_size">@dimen/headline_small_text_size</dimen>
+
+    <!-- Component Heights - Following Material Design 3 specs -->
+    <dimen name="button_height_large">56dp</dimen>
+    <dimen name="button_height_medium">48dp</dimen>
+    <dimen name="button_height_small">40dp</dimen>
+    <dimen name="button_height_tiny">32dp</dimen>
+
+    <!-- Spacing Scale - Based on 8dp grid system -->
+    <dimen name="spacing_0">0dp</dimen>
+    <dimen name="spacing_1">4dp</dimen>
+    <dimen name="spacing_2">8dp</dimen>
+    <dimen name="spacing_3">12dp</dimen>
+    <dimen name="spacing_4">16dp</dimen>
+    <dimen name="spacing_5">20dp</dimen>
+    <dimen name="spacing_6">24dp</dimen>
+    <dimen name="spacing_8">32dp</dimen>
+    <dimen name="spacing_10">40dp</dimen>
+    <dimen name="spacing_12">48dp</dimen>
+    <dimen name="spacing_16">64dp</dimen>
+    <dimen name="spacing_20">80dp</dimen>
+
+    <!-- Legacy aliases -->
+    <dimen name="tiny_margin">@dimen/spacing_1</dimen>
+    <dimen name="small_margin">@dimen/spacing_2</dimen>
+    <dimen name="medium_margin">@dimen/spacing_4</dimen>
+    <dimen name="large_margin">@dimen/spacing_6</dimen>
+    <dimen name="extra_large_margin">@dimen/spacing_8</dimen>
+
+    <dimen name="tiny_padding">@dimen/spacing_1</dimen>
+    <dimen name="small_padding">@dimen/spacing_2</dimen>
+    <dimen name="medium_padding">@dimen/spacing_4</dimen>
+    <dimen name="large_padding">@dimen/spacing_6</dimen>
+    <dimen name="extra_large_padding">@dimen/spacing_8</dimen>
+
+    <!-- Component Dimensions -->
+    <dimen name="corner_radius_small">4dp</dimen>
+    <dimen name="corner_radius_medium">8dp</dimen>
+    <dimen name="corner_radius_large">12dp</dimen>
+    <dimen name="corner_radius_extra_large">16dp</dimen>
+
+    <dimen name="stroke_width_thin">1dp</dimen>
+    <dimen name="stroke_width_medium">2dp</dimen>
+    <dimen name="stroke_width_thick">4dp</dimen>
+
+    <!-- Game-specific Components -->
+    <dimen name="panel_button_width">56dp</dimen>
+    <dimen name="panel_button_height">240dp</dimen>
+    <dimen name="coffee_button_width">80dp</dimen>
+    <dimen name="coffee_button_height">56dp</dimen>
+    <dimen name="overlay_width">320dp</dimen>
+    <dimen name="overlay_max_width">400dp</dimen>
+
+    <!-- Status Bar -->
+    <dimen name="status_bar_height">56dp</dimen>
+    <dimen name="status_bar_padding">@dimen/spacing_3</dimen>
+
+    <!-- Game UI Elements -->
+    <dimen name="document_details_width">240dp</dimen>
+    <dimen name="document_details_max_width">280dp</dimen>
+    <dimen name="document_button_width">120dp</dimen>
+    <dimen name="document_button_height">@dimen/button_height_medium</dimen>
+    <dimen name="email_button_width">140dp</dimen>
+    <dimen name="email_button_height">@dimen/button_height_medium</dimen>
+
+    <!-- Card and Container dimensions -->
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="card_elevation_raised">8dp</dimen>
+    <dimen name="card_corner_radius">@dimen/corner_radius_medium</dimen>
+
+    <!-- Icon sizes -->
+    <dimen name="icon_size_small">16dp</dimen>
+    <dimen name="icon_size_medium">24dp</dimen>
+    <dimen name="icon_size_large">32dp</dimen>
+    <dimen name="icon_size_extra_large">48dp</dimen>
+</resources>

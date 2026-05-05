@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    layout_tutorial_overlay.xml - Reusable tutorial overlay layout
+    
+    This layout serves as a modal overlay for the Day 1 tutorial system.
+    It features:
+    - Semi-transparent dark background (#80000000) to dim the game UI
+    - CardView styled as a "boss's sticky note" or dialogue box
+    - TextView for tutorial instruction text
+    - Button to dismiss and advance the tutorial
+    
+    Usage:
+    Include this layout in activity_work.xml and activity_home.xml:
+    <include layout="@layout/layout_tutorial_overlay"
+        android:id="@+id/tutorialOverlay"
+        android:visibility="gone" />
+    
+    The overlay should be set to visibility="gone" by default and shown
+    programmatically by TutorialManager when appropriate.
+    
+    @author VNRE Game Development Team
+    @version 1.0
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#80000000"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Tutorial CardView - Styled as a boss's note/dialogue box -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="#FFF3E0"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_gravity="center">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Boss Icon/Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <!-- Boss Avatar Icon -->
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@android:drawable/ic_menu_call"
+                    android:background="#FF6F00"
+                    android:padding="8dp"
+                    android:contentDescription="Boss Icon"
+                    android:layout_marginEnd="12dp" />
+
+                <!-- Boss Name/Title -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="BOSS"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#BF360C" />
+            </LinearLayout>
+
+            <!-- Tutorial Message Text -->
+            <TextView
+                android:id="@+id/tvTutorialMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tutorial message goes here..."
+                android:textSize="16sp"
+                android:textColor="#3E2723"
+                android:lineSpacingExtra="4dp"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Dismiss Button -->
+            <Button
+                android:id="@+id/btnTutorialDismiss"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Got it"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:background="#FF6F00"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+</FrameLayout>

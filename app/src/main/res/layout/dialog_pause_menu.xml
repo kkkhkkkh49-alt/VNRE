@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#99000000">
+
+    <!-- Fixed-width centered container -->
+    <LinearLayout
+        android:layout_width="360dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:background="#1a1a1a"
+        android:padding="20dp">
+
+        <!-- Pause Header -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SYSTEM PAUSED"
+            android:textColor="#ffffff"
+            android:textSize="@dimen/body_medium_text_size"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="#1e40af"
+            android:padding="12dp" />
+
+        
+        <!-- Menu Options -->
+        <LinearLayout
+            android:id="@+id/menuOptionsContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#111111"
+            android:padding="16dp"
+            android:gravity="center"
+            android:layout_gravity="center_horizontal">
+
+            <Button
+                android:id="@+id/btnResume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="140dp"
+                android:text="▶ RESUME SHIFT"
+                android:textSize="@dimen/body_small_text_size"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:backgroundTint="#2563eb"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:layout_marginBottom="8dp"
+                android:padding="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pause_button_selector" />
+
+            <Button
+                android:id="@+id/btnRestart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="140dp"
+                android:text="↻ RESTART DAY"
+                android:textSize="@dimen/body_small_text_size"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:backgroundTint="#1e40af"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:layout_marginBottom="8dp"
+                android:padding="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pause_button_selector" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="140dp"
+                android:text="⚙ SETTINGS"
+                android:textSize="@dimen/body_small_text_size"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:backgroundTint="#1e40af"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:layout_marginBottom="8dp"
+                android:padding="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pause_button_selector" />
+
+            <Button
+                android:id="@+id/btnMainMenu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="140dp"
+                android:text="⌂ MAIN MENU"
+                android:textSize="@dimen/body_small_text_size"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:backgroundTint="#1e3a8a"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="8dp"
+                android:stateListAnimator="@null"
+                android:background="@drawable/bg_pause_button_selector" />
+
+        </LinearLayout>
+
+        <!-- Tooltip Text Views -->
+        <TextView
+            android:id="@+id/tvResumeTooltip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Continue working"
+            android:textColor="#ffffff"
+            android:textSize="@dimen/body_small_text_size"
+            android:background="#1e293b"
+            android:padding="8dp"
+            android:visibility="gone"
+            android:layout_gravity="center" />
+
+        <TextView
+            android:id="@+id/tvRestartTooltip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Start current day over"
+            android:textColor="#ffffff"
+            android:textSize="@dimen/body_small_text_size"
+            android:background="#1e293b"
+            android:padding="8dp"
+            android:visibility="gone"
+            android:layout_gravity="center" />
+
+        <TextView
+            android:id="@+id/tvSettingsTooltip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Game settings"
+            android:textColor="#ffffff"
+            android:textSize="@dimen/body_small_text_size"
+            android:background="#1e293b"
+            android:padding="8dp"
+            android:visibility="gone"
+            android:layout_gravity="center" />
+
+        <TextView
+            android:id="@+id/tvMainMenuTooltip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Return to main menu"
+            android:textColor="#ffffff"
+            android:textSize="@dimen/body_small_text_size"
+            android:background="#1e293b"
+            android:padding="8dp"
+            android:visibility="gone"
+            android:layout_gravity="center" />
+
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1a1a2e"
+    tools:context=".MainActivity">
+
+    <!-- Game Logo/Title -->
+    <LinearLayout
+        android:id="@+id/titleContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/menuContainer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_percent="0.35">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VNRE"
+            android:textSize="@dimen/display_large_text_size"
+            android:textStyle="bold"
+            android:textColor="#2563eb"
+            android:letterSpacing="0.15"
+            android:shadowColor="#000000"
+            android:shadowDx="0"
+            android:shadowDy="4"
+            android:shadowRadius="8" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VIRTUAL OFFICE SURVIVAL"
+            android:textSize="@dimen/title_medium_text_size"
+            android:textColor="#a0a0a0"
+            android:letterSpacing="0.2"
+            android:layout_marginTop="@dimen/spacing_2" />
+    </LinearLayout>
+
+    <!-- Main Menu Container -->
+    <LinearLayout
+        android:id="@+id/menuContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="@dimen/spacing_4"
+        app:layout_constraintTop_toBottomOf="@+id/titleContainer"
+        app:layout_constraintBottom_toTopOf="@+id/footerContainer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintWidth_percent="0.65"
+        app:layout_constraintHorizontal_bias="0.5">
+
+        <Button
+            android:id="@+id/btnStartGame"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height_small"
+            android:minWidth="160dp"
+            android:text="▶ START GAME"
+            android:textSize="@dimen/body_medium_text_size"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:backgroundTint="#e94560"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="@dimen/spacing_2"
+            android:layout_marginBottom="@dimen/spacing_2"
+            android:stateListAnimator="@null" />
+
+        <Button
+            android:id="@+id/btnContinue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height_small"
+            android:minWidth="160dp"
+            android:text="▶ CONTINUE"
+            android:textSize="@dimen/body_medium_text_size"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:backgroundTint="#1e40af"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="@dimen/spacing_2"
+            android:layout_marginBottom="@dimen/spacing_2"
+            android:stateListAnimator="@null"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height_small"
+            android:minWidth="160dp"
+            android:text="⚙ SETTINGS"
+            android:textSize="@dimen/body_medium_text_size"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:backgroundTint="#1e40af"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="@dimen/spacing_2"
+            android:layout_marginBottom="@dimen/spacing_2"
+            android:stateListAnimator="@null" />
+
+        <Button
+            android:id="@+id/btnWiki"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height_small"
+            android:minWidth="160dp"
+            android:text="ℹ HOW TO PLAY"
+            android:textSize="@dimen/body_medium_text_size"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:backgroundTint="#1e40af"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="@dimen/spacing_2"
+            android:stateListAnimator="@null" />
+    </LinearLayout>
+
+    <!-- Footer with Version -->
+    <LinearLayout
+        android:id="@+id/footerContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginBottom="@dimen/spacing_6"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="v2.0.0"
+            android:textSize="@dimen/label_small_text_size"
+            android:textColor="#505050"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

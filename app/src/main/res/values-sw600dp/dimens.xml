@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablets (7" and up) - Professional scaling system -->
+    
+    <!-- Typography Scale - Tablet optimized (1.25x scale) -->
+    <dimen name="display_large_text_size">71sp</dimen>
+    <dimen name="display_medium_text_size">57sp</dimen>
+    <dimen name="display_small_text_size">45sp</dimen>
+    <dimen name="headline_large_text_size">40sp</dimen>
+    <dimen name="headline_medium_text_size">35sp</dimen>
+    <dimen name="headline_small_text_size">30sp</dimen>
+    <dimen name="title_large_text_size">28sp</dimen>
+    <dimen name="title_medium_text_size">25sp</dimen>
+    <dimen name="title_small_text_size">23sp</dimen>
+    <dimen name="body_large_text_size">20sp</dimen>
+    <dimen name="body_medium_text_size">18sp</dimen>
+    <dimen name="body_small_text_size">15sp</dimen>
+    <dimen name="label_large_text_size">18sp</dimen>
+    <dimen name="label_medium_text_size">15sp</dimen>
+    <dimen name="label_small_text_size">14sp</dimen>
+
+    <!-- Component Heights - Tablet optimized -->
+    <dimen name="button_height_large">64dp</dimen>
+    <dimen name="button_height_medium">56dp</dimen>
+    <dimen name="button_height_small">48dp</dimen>
+    <dimen name="button_height_tiny">40dp</dimen>
+
+    <!-- Spacing Scale - Tablet optimized (1.25x scale) -->
+    <dimen name="spacing_0">0dp</dimen>
+    <dimen name="spacing_1">5dp</dimen>
+    <dimen name="spacing_2">10dp</dimen>
+    <dimen name="spacing_3">15dp</dimen>
+    <dimen name="spacing_4">20dp</dimen>
+    <dimen name="spacing_5">25dp</dimen>
+    <dimen name="spacing_6">30dp</dimen>
+    <dimen name="spacing_8">40dp</dimen>
+    <dimen name="spacing_10">50dp</dimen>
+    <dimen name="spacing_12">60dp</dimen>
+    <dimen name="spacing_16">80dp</dimen>
+    <dimen name="spacing_20">100dp</dimen>
+
+    <!-- Component Dimensions - Tablet optimized -->
+    <dimen name="corner_radius_small">6dp</dimen>
+    <dimen name="corner_radius_medium">10dp</dimen>
+    <dimen name="corner_radius_large">15dp</dimen>
+    <dimen name="corner_radius_extra_large">20dp</dimen>
+
+    <dimen name="stroke_width_thin">1dp</dimen>
+    <dimen name="stroke_width_medium">3dp</dimen>
+    <dimen name="stroke_width_thick">5dp</dimen>
+
+    <!-- Game-specific Components - Tablet optimized -->
+    <dimen name="panel_button_width">72dp</dimen>
+    <dimen name="panel_button_height">300dp</dimen>
+    <dimen name="coffee_button_width">100dp</dimen>
+    <dimen name="coffee_button_height">72dp</dimen>
+    <dimen name="overlay_width">400dp</dimen>
+    <dimen name="overlay_max_width">500dp</dimen>
+
+    <!-- Status Bar -->
+    <dimen name="status_bar_height">64dp</dimen>
+    <dimen name="status_bar_padding">20dp</dimen>
+
+    <!-- Game UI Elements - Tablet optimized -->
+    <dimen name="document_details_width">300dp</dimen>
+    <dimen name="document_details_max_width">350dp</dimen>
+    <dimen name="document_button_width">150dp</dimen>
+    <dimen name="document_button_height">56dp</dimen>
+    <dimen name="email_button_width">175dp</dimen>
+    <dimen name="email_button_height">56dp</dimen>
+
+    <!-- Card and Container dimensions - Tablet optimized -->
+    <dimen name="card_elevation">4dp</dimen>
+    <dimen name="card_elevation_raised">12dp</dimen>
+    <dimen name="card_corner_radius">10dp</dimen>
+
+    <!-- Icon sizes - Tablet optimized -->
+    <dimen name="icon_size_small">20dp</dimen>
+    <dimen name="icon_size_medium">30dp</dimen>
+    <dimen name="icon_size_large">40dp</dimen>
+    <dimen name="icon_size_extra_large">60dp</dimen>
+
+    <!-- Legacy aliases for backward compatibility -->
+    <dimen name="tiny_margin">5dp</dimen>
+    <dimen name="small_margin">10dp</dimen>
+    <dimen name="medium_margin">20dp</dimen>
+    <dimen name="large_margin">30dp</dimen>
+    <dimen name="extra_large_margin">40dp</dimen>
+
+    <dimen name="tiny_padding">5dp</dimen>
+    <dimen name="small_padding">10dp</dimen>
+    <dimen name="medium_padding">20dp</dimen>
+    <dimen name="large_padding">30dp</dimen>
+    <dimen name="extra_large_padding">40dp</dimen>
+
+    <dimen name="title_text_size">57sp</dimen>
+    <dimen name="subtitle_text_size">25sp</dimen>
+    <dimen name="button_text_size_large">23sp</dimen>
+    <dimen name="button_text_size_medium">20sp</dimen>
+    <dimen name="button_text_size_small">18sp</dimen>
+    <dimen name="small_text_size">15sp</dimen>
+    <dimen name="medium_text_size">20sp</dimen>
+    <dimen name="large_text_size">25sp</dimen>
+    <dimen name="header_text_size">30sp</dimen>
+</resources>

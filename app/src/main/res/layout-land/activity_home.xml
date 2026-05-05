@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#050505"
+    tools:context=".HomeActivity">
+
+    <!-- Status Bar (HUD) - Matching Work Phase Style -->
+    <LinearLayout
+        android:id="@+id/statusBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/status_bar_height"
+        android:orientation="vertical"
+        android:padding="@dimen/status_bar_padding"
+        android:background="#99000000"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="HOME PHASE"
+                android:textColor="#ffffff"
+                android:textSize="@dimen/small_text_size"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="8:00 PM"
+                android:textColor="#ffffff"
+                android:textSize="@dimen/medium_text_size"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:id="@+id/tvSanity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SANITY: 100%"
+                android:textColor="#60a5fa"
+                android:textSize="@dimen/small_text_size"
+                android:layout_marginEnd="@dimen/medium_margin"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvMoney"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$0"
+                android:textColor="#93c5fd"
+                android:textSize="@dimen/small_text_size"
+                android:layout_marginEnd="@dimen/medium_margin"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvEnergy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ENERGY: 100%"
+                android:textColor="#dbeafe"
+                android:textSize="@dimen/small_text_size"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Activities Grid - Terminal Style -->
+    <GridLayout
+        android:id="@+id/activitiesGrid"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:columnCount="4"
+        android:rowCount="2"
+        android:layout_margin="@dimen/medium_margin"
+        app:layout_constraintTop_toBottomOf="@+id/statusBar"
+        app:layout_constraintBottom_toTopOf="@+id/bottomPanel"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Exercise -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="0"
+            android:layout_column="0"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnExercise"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="EXERCISE"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#2563eb"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1.5m | +25 SAN | +10 ENG"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Meditation -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="0"
+            android:layout_column="1"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnMeditate"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="MEDITATE"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#60a5fa"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="0.5m | +30 SAN | +5 ENG"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Social -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="0"
+            android:layout_column="2"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnSocial"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="SOCIALIZE"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#2563eb"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="2.0m | +35 SAN | -$15"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Hobby -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="0"
+            android:layout_column="3"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnHobby"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="HOBBY"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#1e40af"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1.0m | +20 SAN | -$10"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Play Games -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="1"
+            android:layout_column="0"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnPlayGames"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="GAMES"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#3b82f6"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:id="@+id/tvGamesInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="2.0m | +20-40 SAN"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Watch TV -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="1"
+            android:layout_column="1"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnWatchTV"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="TV"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#64748b"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1.0h | +15 SAN"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Shop -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="1"
+            android:layout_column="2"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnShop"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="SHOP"
+                android:textSize="@dimen/medium_text_size"
+                android:textColor="#6366f1"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BUY UPGRADES"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Sleep -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_row="1"
+            android:layout_column="3"
+            android:orientation="vertical"
+            android:layout_margin="@dimen/small_margin"
+            android:gravity="center"
+            android:background="#66000000"
+            android:padding="@dimen/medium_padding">
+            <Button
+                android:id="@+id/btnSleep"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="SLEEP"
+                android:textSize="@dimen/medium_text_size"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:background="@drawable/bg_outlined_button"
+                android:fontFamily="monospace" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="END DAY"
+                android:textSize="@dimen/small_text_size"
+                android:textColor="#a0a0a0"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/tiny_margin"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </GridLayout>
+
+    <!-- Bottom Panel: Empty for spacing -->
+    <LinearLayout
+        android:id="@+id/bottomPanel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Tutorial Overlay - Matching Work Phase Style -->
+    <FrameLayout
+        android:id="@+id/tutorialOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#cc000000"
+        android:visibility="gone"
+        android:elevation="100dp">
+
+        <LinearLayout
+            android:layout_width="@dimen/overlay_width"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:padding="@dimen/medium_padding"
+            android:background="#16213e">
+            <TextView
+                android:id="@+id/tvTutorialMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="..."
+                android:textColor="#ffffff"
+                android:layout_marginBottom="@dimen/medium_margin" />
+            <Button
+                android:id="@+id/btnTutorialDismiss"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_medium"
+                android:text="GOT IT"
+                android:background="#4ade80" />
+        </LinearLayout>
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

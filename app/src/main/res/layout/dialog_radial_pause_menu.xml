@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pauseMenuRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#00000000">
+
+    <!-- Dim background that will be animated -->
+    <View
+        android:id="@+id/dimBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:alpha="0" />
+
+    <!-- Quarter-circle radial menu - fixed in top right corner -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/radialMenuContainer"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_gravity="top|end"
+        android:visibility="invisible">
+
+        <!-- Quarter-circle background -->
+        <ImageView
+            android:id="@+id/quarterCircleBackground"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/bg_quarter_circle"
+            android:scaleType="fitXY"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Header Text -->
+        <TextView
+            android:id="@+id/tvPauseHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PAUSED"
+            android:textColor="#ffffff"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:rotation="45"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="60dp"
+            android:layout_marginEnd="20dp" />
+
+        <!-- Resume icon -->
+        <ImageView
+            android:id="@+id/btnResume"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_resume"
+            android:background="@drawable/bg_radial_icon"
+            android:padding="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="4dp"
+            app:layout_constraintCircle="@id/quarterCircleBackground"
+            app:layout_constraintCircleRadius="120dp"
+            app:layout_constraintCircleAngle="335" />
+
+        <!-- Settings icon -->
+        <ImageView
+            android:id="@+id/btnSettings"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:src="@drawable/ic_settings"
+            android:background="@drawable/bg_radial_icon"
+            android:padding="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="4dp"
+            app:layout_constraintCircle="@id/quarterCircleBackground"
+            app:layout_constraintCircleRadius="125dp"
+            app:layout_constraintCircleAngle="295" />
+
+        <!-- Main menu icon -->
+        <ImageView
+            android:id="@+id/btnMainMenu"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:src="@drawable/ic_main_menu"
+            android:background="@drawable/bg_radial_icon"
+            android:padding="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="4dp"
+            app:layout_constraintCircle="@id/quarterCircleBackground"
+            app:layout_constraintCircleRadius="125dp"
+            app:layout_constraintCircleAngle="255" />
+
+        <!-- Restart icon -->
+        <ImageView
+            android:id="@+id/btnRestart"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_restart"
+            android:background="@drawable/bg_radial_icon"
+            android:padding="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="4dp"
+            app:layout_constraintCircle="@id/quarterCircleBackground"
+            app:layout_constraintCircleRadius="130dp"
+            app:layout_constraintCircleAngle="215" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</FrameLayout>
