@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Scale animation -->
+    <objectAnimator
+        android:propertyName="scaleX"
+        android:duration="800"
+        android:valueFrom="0.0"
+        android:valueTo="1.0"
+        android:interpolator="@android:interpolator/overshoot"/>
+    
+    <objectAnimator
+        android:propertyName="scaleY"
+        android:duration="800"
+        android:valueFrom="0.0"
+        android:valueTo="1.0"
+        android:interpolator="@android:interpolator/overshoot"/>
+    
+    <!-- Rotation animation -->
+    <objectAnimator
+        android:propertyName="rotation"
+        android:duration="3000"
+        android:valueFrom="0"
+        android:valueTo="360"
+        android:repeatCount="infinite"
+        android:interpolator="@android:interpolator/linear"/>
+</set>

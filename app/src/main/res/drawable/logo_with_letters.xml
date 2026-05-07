@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    
+    <!-- Outer diamond ring -->
+    <group
+        android:name="outer_diamond"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#3B82F6"
+            android:strokeWidth="4"
+            android:pathData="M100,20 L180,100 L100,180 L20,100 Z"/>
+    </group>
+    
+    <!-- Inner diamond ring -->
+    <group
+        android:name="inner_diamond"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#60A5FA"
+            android:strokeWidth="2"
+            android:pathData="M100,40 L160,100 L100,160 L40,100 Z"/>
+    </group>
+    
+    <!-- Center circle -->
+    <group
+        android:name="center_circle"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="#93C5FD"
+            android:pathData="M100,85 A15,15 0 1,1 100,115 A15,15 0 1,1 100,85 Z"/>
+    </group>
+    
+    <!-- Letter V -->
+    <group
+        android:name="letter_v"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="#93C5FD"
+            android:strokeColor="#050508"
+            android:strokeWidth="1"
+            android:pathData="M95,95 L100,105 L105,95 Z"/>
+    </group>
+    
+    <!-- Letter N -->
+    <group
+        android:name="letter_n"
+        android:pivotX="90"
+        android:pivotY="100">
+        <path
+            android:fillColor="#93C5FD"
+            android:strokeColor="#050508"
+            android:strokeWidth="1"
+            android:pathData="M85,95 L85,105 L88,105 L92,100 L92,105 L95,105 L95,95 L92,95 L88,100 L88,95 Z"/>
+    </group>
+    
+    <!-- Letter R -->
+    <group
+        android:name="letter_r"
+        android:pivotX="102"
+        android:pivotY="100">
+        <path
+            android:fillColor="#93C5FD"
+            android:pathData="M100,95 L100,105 L102,105 L104,103 L104,101 L102,99 L100,99 Z"/>
+    </group>
+    
+    <!-- Letter E -->
+    <group
+        android:name="letter_e"
+        android:pivotX="113"
+        android:pivotY="100">
+        <path
+            android:fillColor="#93C5FD"
+            android:strokeColor="#050508"
+            android:strokeWidth="1"
+            android:pathData="M108,95 L118,95 L118,97 L110,97 L110,101 L116,101 L116,103 L110,103 L110,105 L118,105 L118,103 L110,103 L110,101 L116,101 L116,97 L110,97 L110,95 L108,95 Z"/>
+    </group>
+</vector>

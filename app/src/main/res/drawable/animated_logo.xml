@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/main_menu_logo">
+    
+    <target
+        android:name="logo_progress"
+        android:animation="@animator/logo_progress_animator"/>
+    
+    <target
+        android:name="logo_rotation"
+        android:animation="@animator/logo_rotation_animator"/>
+</animated-vector>

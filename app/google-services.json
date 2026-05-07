@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "23339624422",
+    "project_id": "vnrew-2b84e",
+    "storage_bucket": "vnrew-2b84e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:23339624422:android:849f0b4301f01d271f5827",
+        "android_client_info": {
+          "package_name": "com.example.vnre"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-ClffPpUEKuii5TXzeR2K_ifp6adk1Pw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
