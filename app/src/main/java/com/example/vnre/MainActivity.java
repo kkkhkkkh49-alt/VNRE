@@ -6,11 +6,16 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.OnBackPressedCallback;
 
 /**
  * MainActivity - Entry point of the VNRE game.
@@ -29,6 +34,14 @@ public class MainActivity extends AppCompatActivity {
         sharedPreferences = getSharedPreferences("MyPrefs", MODE_PRIVATE);
         hideSystemBars();
         
+        // Setup back press callback
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                showExitConfirmationDialog();
+            }
+        });
+        
         // Check for save game and show continue button if available
         setupContinueButton();
 
@@ -41,6 +54,143 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btnSettings).setOnClickListener(v -> showSettingsDialog());
         findViewById(R.id.btnWiki).setOnClickListener(v -> showWikiDialog());
+        
+        // Start intro animation sequence
+        startIntroAnimation();
+    }
+    
+    private void startIntroAnimation() {
+        View logoCenter = findViewById(R.id.logoCenter);
+        View logoLeft = findViewById(R.id.logoLeft);
+        View progressContainer = findViewById(R.id.progressContainer);
+        View menuContainer = findViewById(R.id.menuContainer);
+        ProgressBar loadingProgress = findViewById(R.id.loadingProgress);
+        TextView loadingText = findViewById(R.id.loadingText);
+        
+        // Step 1: Show center logo and progress bar
+        logoCenter.setAlpha(0f);
+        progressContainer.setAlpha(0f);
+        
+        logoCenter.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(800)
+            .setInterpolator(new android.view.animation.OvershootInterpolator())
+            .withStartAction(() -> {
+                // Start vector animations when visible
+                Drawable drawable = ((ImageView) logoCenter).getDrawable();
+                if (drawable instanceof Animatable) {
+                    ((Animatable) drawable).start();
+                }
+            })
+            .start();
+            
+        progressContainer.animate()
+            .alpha(1f)
+            .setStartDelay(400)
+            .setDuration(600)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator())
+            .start();
+        
+        // Step 2: Animate progress bar
+        animateProgressBar(loadingProgress, loadingText);
+        
+        // Step 3: After loading complete, slide logo to left and show menu
+        logoCenter.postDelayed(() -> {
+            // Slide center logo to left and fade out
+            logoCenter.animate()
+                .translationX(-400f)
+                .alpha(0f)
+                .setDuration(800)
+                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                .start();
+            
+            // Fade in left logo
+            logoLeft.animate()
+                .alpha(0.3f)
+                .setStartDelay(400)
+                .setDuration(600)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .withStartAction(() -> {
+                    // Start vector animations when visible
+                    Drawable drawable = ((ImageView) logoLeft).getDrawable();
+                    if (drawable instanceof Animatable) {
+                        ((Animatable) drawable).start();
+                    }
+                })
+                .start();
+            
+            // Hide progress bar
+            progressContainer.animate()
+                .alpha(0f)
+                .setDuration(400)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .start();
+            
+            // Slide in menu buttons
+            menuContainer.animate()
+                .translationX(0f)
+                .setStartDelay(600)
+                .setDuration(600)
+                .setInterpolator(new android.view.animation.OvershootInterpolator())
+                .withEndAction(() -> {
+                    // Start recurring glitches on menu for professional atmosphere
+                    GlitchEffect.startRecurringGlitch(menuContainer, 3000, 8000);
+                })
+                .start();
+            
+            // Staggered fade-in for buttons
+            int[] buttonIds = {R.id.btnStartGame, R.id.btnContinue, R.id.btnSettings, R.id.btnWiki};
+            for (int i = 0; i < buttonIds.length; i++) {
+                View button = findViewById(buttonIds[i]);
+                if (button != null && button.getVisibility() != View.GONE) {
+                    button.animate()
+                        .alpha(1f)
+                        .setDuration(400)
+                        .setStartDelay(800 + (i * 100)) // 100ms delay between buttons
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .start();
+                }
+            }
+        }, 2500);
+    }
+    
+    private void animateProgressBar(ProgressBar progressBar, TextView loadingText) {
+        String[] loadingMessages = {
+            "► INITIALIZING SYSTEM...",
+            "◈ LOADING ASSETS...",
+            "▶ VERIFYING INTEGRITY...",
+            "◉ PREPARING INTERFACE...",
+            "◆ SYSTEM READY"
+        };
+        
+        for (int i = 0; i <= 100; i += 2) {
+            final int progress = i;
+            final int messageIndex = Math.min(i / 20, loadingMessages.length - 1);
+            
+            progressBar.postDelayed(() -> {
+                progressBar.setProgress(progress);
+                
+                // Add typing effect
+                String fullMessage = loadingMessages[messageIndex];
+                int charsToShow = Math.min((progress * fullMessage.length()) / 100, fullMessage.length());
+                String partialMessage = fullMessage.substring(0, charsToShow);
+                
+                // Add glitch effect randomly
+                if (Math.random() < 0.1 && progress < 90 && partialMessage.length() > 0) {
+                    StringBuilder glitched = new StringBuilder(partialMessage);
+                    for (int j = 0; j < 3; j++) {
+                        int pos = (int) (Math.random() * partialMessage.length());
+                        char glitchChar = (char) (33 + (int) (Math.random() * 94));
+                        glitched.setCharAt(pos, glitchChar);
+                    }
+                    loadingText.setText(glitched.toString());
+                } else {
+                    loadingText.setText(partialMessage);
+                }
+            }, i * 25);
+        }
     }
 
     private void showSettingsDialog() {
@@ -100,25 +250,6 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         // Auto-save game state when activity is paused
         GameManager.getInstance().saveGame(this);
-    }
-    
-    @Override
-    public void onBackPressed() {
-        // Show exit confirmation dialog instead of immediately exiting
-        showExitConfirmationDialog();
-    }
-    
-    /**
-     * Clean up game state when returning to main menu from pause button
-     */
-    private void cleanupGameState() {
-        // Reset game manager to ensure clean state
-        GameManager gameManager = GameManager.getInstance();
-        if (gameManager != null) {
-            // Stop any ongoing timers
-            // Note: GameManager doesn't have stopTimer method, but this ensures clean state
-            gameManager.setTimeOfDay(9.0f); // Reset to default start time
-        }
     }
     
     /**

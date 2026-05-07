@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="PauseMenuButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textColor">#E0E7FF</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:backgroundTint">#1A3B82F6</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="rippleColor">#3B82F6</item>
+        <item name="strokeColor">#333B82F6</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+</resources>

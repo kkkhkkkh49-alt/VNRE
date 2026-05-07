@@ -1,5 +1,11 @@
 package com.example.vnre;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 /**
  * TutorialManager - Singleton state machine for managing the Day 1 onboarding tutorial
  * 
@@ -71,21 +77,49 @@ public class TutorialManager {
      * Singleton instance of TutorialManager
      * Lazy initialization on first access
      */
+    private static final String PREFS_NAME = "vnre_tutorial_prefs";
+    private static final String KEY_STEP_ORDINAL = "tutorial_step_ordinal";
+
+    private static Context appContext;
     private static TutorialManager instance;
-    
+
+    /**
+     * Must be called once (e.g. in Application.onCreate or Activity.onCreate)
+     * before getInstance() if SharedPreferences persistence is desired.
+     */
+    public static void init(@NonNull Context context) {
+        appContext = context.getApplicationContext();
+    }
+
     /**
      * Private constructor to enforce singleton pattern
      * Prevents external instantiation
      */
     private TutorialManager() {
-        // Initialize to first tutorial step
+        // Initialize to first tutorial step; may be overwritten by restore()
         currentStep = TutorialStep.STAMPING;
+        restoreState();
     }
-    
+
+    private void restoreState() {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        int savedOrdinal = prefs.getInt(KEY_STEP_ORDINAL, -1);
+        if (savedOrdinal >= 0 && savedOrdinal < TutorialStep.values().length) {
+            currentStep = TutorialStep.values()[savedOrdinal];
+        }
+    }
+
+    private void saveState() {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_STEP_ORDINAL, currentStep.ordinal()).apply();
+    }
+
     /**
-     * Get the singleton instance of TutorialManager
-     * Thread-safe for Android's single-threaded UI model
-     * 
+     * Get the singleton instance of TutorialManager.
+     * Restores saved step from SharedPreferences if init() was called first.
+     *
      * @return The singleton TutorialManager instance
      */
     public static TutorialManager getInstance() {
@@ -120,10 +154,29 @@ public class TutorialManager {
     public void advanceToNextStep() {
         TutorialStep[] steps = TutorialStep.values();
         int currentIndex = currentStep.ordinal();
-        
+
         // Advance to next step if not already at DONE
         if (currentIndex < steps.length - 1) {
             currentStep = steps[currentIndex + 1];
+            saveState();
+        }
+    }
+
+    /**
+     * Check whether the current high-level step expects a specific player action.
+     * Used by UI to decide whether to auto-advance on a game event.
+     *
+     * @param action The action the player just performed
+     * @return true if this action should advance the tutorial
+     */
+    public boolean isWaitingForAction(@NonNull TutorialAction action) {
+        switch (currentStep) {
+            case STAMPING:
+                return action == TutorialAction.DOCUMENT_PROCESSED;
+            case EMAILS:
+                return action == TutorialAction.EMAIL_PROCESSED;
+            default:
+                return false;
         }
     }
     
@@ -222,85 +275,123 @@ public class TutorialManager {
      */
     public void reset() {
         currentStep = TutorialStep.STAMPING;
+        if (appContext != null) {
+            SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().remove(KEY_STEP_ORDINAL).apply();
+        }
         // Also reset the tutorial completed flag in GameManager
         GameManager.getInstance().setTutorialCompleted(false);
     }
-    
+
     /**
      * Skip the tutorial entirely
-     * 
-     * Sets the tutorial to DONE state immediately.
+     *
+     * Sets the tutorial to DONE state immediately and persists it.
      * Useful for testing or if the player opts out of the tutorial.
      */
     public void skip() {
         currentStep = TutorialStep.DONE;
+        saveState();
     }
 
-    // ========== Tutorial Text Messages ==========
-    
+    // ========== Tutorial Text Messages (Decoupled from UI) ==========
+
     /**
-     * Get the tutorial message text for the current step
-     * 
-     * This provides a centralized location for all tutorial text,
-     * making it easy to update or localize messages later.
-     * 
+     * Get the tutorial message text for the current step, loaded from strings.xml.
+     *
+     * @param context Required to access string resources
      * @return The tutorial message text for the current step
      */
-    public String getCurrentStepMessage() {
-        switch (currentStep) {
+    @NonNull
+    public String getCurrentStepMessage(@NonNull Context context) {
+        return getStepMessage(context, currentStep);
+    }
+
+    /**
+     * Get the tutorial message text for a specific step, loaded from strings.xml.
+     *
+     * @param context Required to access string resources
+     * @param step    The TutorialStep to get the message for
+     * @return The tutorial message text for the specified step
+     */
+    @NonNull
+    public String getStepMessage(@NonNull Context context, @NonNull TutorialStep step) {
+        switch (step) {
             case STAMPING:
-                return "Welcome to the company. Check the document for errors. " +
-                       "Drag the Green stamp if it's correct, Red if it's wrong.";
-            
+                return context.getString(R.string.tutorial_stamping_message);
             case EMAILS:
-                return "Good. Now check your Inbox. Manual replies drain Energy. " +
-                       "Use your 3 AI Auto-Replies for the tough ones.";
-            
+                return context.getString(R.string.tutorial_emails_message);
             case CLOCK:
-                return "You have a quota to meet before 5:00 PM. " +
-                       "Every mistake costs you Sanity and Pay. Don't go crazy. Good luck.";
-            
+                return context.getString(R.string.tutorial_clock_message);
             case HOME_ACTIONS:
-                return "You survived. But your Sanity is low. Play games or watch TV to recover it, " +
-                       "but watch the clock! If you stay up past midnight, you'll have no Energy for tomorrow. " +
-                       "Go to sleep.";
-            
+                return context.getString(R.string.tutorial_home_actions_message);
             case DONE:
-                return ""; // No message for completed tutorial
-            
             default:
                 return "";
         }
     }
-    
+
+    // ========== Game-Like Progress Features ==========
+
     /**
-     * Get the tutorial message text for a specific step
-     * 
-     * @param step The TutorialStep to get the message for
-     * @return The tutorial message text for the specified step
+     * Get the current step number (1-based) for progress display
+     *
+     * @return Current step number (1-4), or 0 if DONE
      */
-    public String getStepMessage(TutorialStep step) {
+    public int getCurrentStepNumber() {
+        return currentStep.ordinal() + 1;
+    }
+
+    /**
+     * Get the total number of tutorial steps
+     *
+     * @return Total steps (excluding DONE state)
+     */
+    public int getTotalSteps() {
+        return TutorialStep.values().length - 1; // Exclude DONE
+    }
+
+    /**
+     * Get the progress percentage (0-100)
+     *
+     * @return Progress percentage
+     */
+    public int getProgressPercentage() {
+        if (currentStep == TutorialStep.DONE) return 100;
+        return (int) ((getCurrentStepNumber() * 100.0) / getTotalSteps());
+    }
+
+    /**
+     * Get a step title for the current step (short, for UI headers)
+     *
+     * @param context Required to access string resources
+     * @return Step title
+     */
+    @NonNull
+    public String getCurrentStepTitle(@NonNull Context context) {
+        return getStepTitle(context, currentStep);
+    }
+
+    /**
+     * Get a step title for a specific step
+     *
+     * @param context Required to access string resources
+     * @param step    The TutorialStep to get the title for
+     * @return Step title
+     */
+    @NonNull
+    public String getStepTitle(@NonNull Context context, @NonNull TutorialStep step) {
         switch (step) {
             case STAMPING:
-                return "Welcome to the company. Check the document for errors. " +
-                       "Drag the Green stamp if it's correct, Red if it's wrong.";
-            
+                return context.getString(R.string.tutorial_work_document_title);
             case EMAILS:
-                return "Good. Now check your Inbox. Manual replies drain Energy. " +
-                       "Use your 3 AI Auto-Replies for the tough ones.";
-            
+                return context.getString(R.string.tutorial_work_email_title);
             case CLOCK:
-                return "You have a quota to meet before 5:00 PM. " +
-                       "Every mistake costs you Sanity and Pay. Don't go crazy. Good luck.";
-            
+                return context.getString(R.string.tutorial_work_clock_title);
             case HOME_ACTIONS:
-                return "You survived. But your Sanity is low. Play games or watch TV to recover it, " +
-                       "but watch the clock! If you stay up past midnight, you'll have no Energy for tomorrow. " +
-                       "Go to sleep.";
-            
+                return context.getString(R.string.tutorial_work_sanity_title);
             case DONE:
-                return "";
-            
+                return context.getString(R.string.app_name);
             default:
                 return "";
         }

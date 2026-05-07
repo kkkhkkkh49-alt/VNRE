@@ -8,18 +8,28 @@
     android:background="#050505"
     tools:context=".WorkPhaseActivity">
 
-    <!-- Office Background (The "World" view) -->
-
-    <!-- Status Bar (HUD) -->
+    <!-- ASCII Office Background (First Person Perspective) -->
     <ImageView
         android:id="@+id/ivOfficeBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.2"
+        android:alpha="0.35"
         android:scaleType="centerCrop"
-        android:src="@drawable/m01"
-        tools:layout_editor_absoluteX="0dp"
-        tools:layout_editor_absoluteY="0dp" />
+        android:src="@drawable/bg_ascii_office"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Dark overlay for contrast with UI elements -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#40000000"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <LinearLayout
         android:id="@+id/statusBar"
@@ -100,11 +110,10 @@
             <Button
                 android:id="@+id/btnPause"
                 android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:text="⏸"
-                android:textColor="#2563eb"
-                android:textSize="18sp"
-                android:backgroundTint="#1e40af"
+                android:layout_height="35dp"
+                android:text="||"
+                android:textColor="#93c5fd"
+                android:textSize="24sp"
                 android:background="@drawable/bg_outlined_button"
                 android:stateListAnimator="@null" />
 
@@ -122,7 +131,7 @@
         android:layout_marginStart="128dp"
         android:background="@drawable/bg_outlined_button"
         android:text="================"
-        android:textColor="#ffffff"
+        android:textColor="#60a5fa"
         android:textSize="@dimen/button_text_size_small"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -136,7 +145,7 @@
         android:layout_height="180dp"
         android:background="@drawable/bg_outlined_button"
         android:text="MONITOR"
-        android:textColor="#ffffff"
+        android:textColor="#93c5fd"
         android:textStyle="bold"
         android:textSize="@dimen/button_text_size_small"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -274,7 +283,7 @@
                         android:text="VERIFY"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:textColor="#00ff00"
+                        android:textColor="#10b981"
                         android:fontFamily="monospace"
                         android:padding="8dp"
                         android:layout_marginBottom="@dimen/spacing_2"
@@ -288,7 +297,7 @@
                         android:text="REJECT"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:textColor="#ff0000"
+                        android:textColor="#ef4444"
                         android:fontFamily="monospace"
                         android:padding="8dp"
                         android:clickable="true"
@@ -300,7 +309,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="EXIT"
-                android:textColor="#a0a0a0"
+                android:textColor="#6b7280"
                 android:textSize="11sp"
                 android:fontFamily="monospace"
                 android:padding="8dp"
@@ -475,7 +484,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="EXIT"
-                    android:textColor="#a0a0a0"
+                    android:textColor="#6b7280"
                     android:textSize="11sp"
                     android:fontFamily="monospace"
                     android:padding="8dp"
@@ -687,7 +696,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="AI REPLY"
-                    android:textColor="#00ff00"
+                    android:textColor="#10b981"
                     android:textSize="11sp"
                     android:fontFamily="monospace"
                     android:padding="8dp"
@@ -734,7 +743,7 @@
         android:layout_margin="@dimen/medium_margin"
         android:background="@drawable/bg_outlined_button"
         android:text="☕"
-        android:textColor="#8b5cf6"
+        android:textColor="#f97316"
         android:textSize="@dimen/large_text_size"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -785,5 +794,14 @@
                 android:background="#4ade80" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- Professional CRT Overlay - Always on top -->
+    <com.example.vnre.CRTOverlayView
+        android:id="@+id/crtOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.4"
+        android:visibility="visible"
+        android:elevation="200dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

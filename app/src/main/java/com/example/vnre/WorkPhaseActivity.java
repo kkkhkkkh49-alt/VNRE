@@ -48,7 +48,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
 
     private ImageView ivDocumentMonitor, ivApplicantPhoto, ivEmailStatic;
     private TextView tvApplicantName, tvDate, tvIdNumber;
-    private TextView btnApprove, btnReject, btnExitMonitor, btnExitMaintenance, btnInbox, btnRebootAll;
+    private TextView btnApprove, btnReject, btnExitMonitor, btnExitMaintenance;
     private View documentContentOverlay, emailContentOverlay;
     private AnimationDrawable documentAnimation, documentReverseAnimation;
     private Handler animationHandler;
@@ -65,8 +65,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
     private TextView btnCheckAttachment, btnAiReply, btnManualReply, btnBackToMaintenance;
     private Email currentViewingEmail;
 
-    private View tutorialOverlay;
-    private TextView tvTutorialMessage;
+    private TutorialOverlayManager tutorialOverlayManager;
 
     private GameManager gameManager;
     private Document currentDocument;
@@ -98,6 +97,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
         enableFocusedMode();
 
         gameManager = GameManager.getInstance();
+        TutorialManager.init(this);
         tutorialManager = TutorialManager.getInstance();
         random = new Random();
         emailQueue = new ArrayList<>();
@@ -128,7 +128,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
                 showSkipTutorialConfirmationDialog();
             } else {
                 // First time playing tutorial
-                showTutorialOverlay();
+                startSpotlightTutorial();
             }
         } else {
             System.out.println("Tutorial not active - starting timer");
@@ -163,8 +163,6 @@ public class WorkPhaseActivity extends AppCompatActivity {
         emailContentOverlay = findViewById(R.id.emailContentOverlay);
         animationHandler = new Handler();
         tvAiCharges = findViewById(R.id.tvAiCharges);
-        tutorialOverlay = findViewById(R.id.tutorialOverlay);
-        tvTutorialMessage = findViewById(R.id.tvTutorialMessage);
 
         // Email View initialization (inside maintenance panel)
         maintenanceMainView = findViewById(R.id.maintenanceMainView);
@@ -185,27 +183,6 @@ public class WorkPhaseActivity extends AppCompatActivity {
         btnAiReply = findViewById(R.id.btnAiReply);
         btnManualReply = findViewById(R.id.btnManualReply);
         btnBackToMaintenance = findViewById(R.id.btnBackToMaintenance);
-
-        findViewById(R.id.btnTutorialDismiss).setOnClickListener(v -> {
-            tutorialOverlay.setVisibility(View.GONE);
-            tutorialManager.advanceToNextStep();
-            
-            // Start timer after dismissing tutorial step
-            // If there are more tutorial steps, they'll show up and pause it again
-            startWorkDayTimer();
-            
-            // Check if there are more tutorial steps to show
-            if (tutorialManager.isTutorialActive()) {
-                // Show next tutorial step after a short delay
-                new Handler().postDelayed(() -> {
-                    stopWorkDayTimer();  // Pause timer for next tutorial step
-                    showTutorialOverlay();
-                }, 1000);  // 1 second delay
-            }
-        });
-
-        // Skip Tutorial button with confirmation dialog
-        findViewById(R.id.btnSkipTutorial).setOnClickListener(v -> showSkipTutorialConfirmation());
 
         btnCoffeeBreak.setOnClickListener(v -> launchCoffeeBreak());
         btnPause.setOnClickListener(v -> toggleRadialMenu());
@@ -394,6 +371,15 @@ public class WorkPhaseActivity extends AppCompatActivity {
         }
         triggerHaptics();
         updateStatusBar();
+
+        // Notify tutorial systems that a document was processed
+        if (tutorialOverlayManager != null && tutorialOverlayManager.isShowing()) {
+            tutorialOverlayManager.onActionPerformed(TutorialAction.DOCUMENT_PROCESSED);
+        }
+        if (tutorialManager.isWaitingForAction(TutorialAction.DOCUMENT_PROCESSED)) {
+            tutorialManager.advanceToNextStep();
+        }
+
         if (gameManager.isGameOver()) handleGameOver();
         else new Handler().postDelayed(this::loadNextDocument, 300);
     }
@@ -638,6 +624,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
             emailQueue.remove(currentViewingEmail);
             emailsProcessed++;
             updateInboxCount();
+            notifyTutorialEmailProcessed();
         } else {
             Toast.makeText(this, "No Charges Left", Toast.LENGTH_SHORT).show();
             
@@ -653,7 +640,8 @@ public class WorkPhaseActivity extends AppCompatActivity {
         emailQueue.remove(currentViewingEmail);
         emailsProcessed++;
         updateInboxCount();
-        
+        notifyTutorialEmailProcessed();
+
         closeEmailView();
     }
     
@@ -703,6 +691,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
                     emailQueue.remove(pendingReplyEmail);
                     emailsProcessed++;
                     updateInboxCount();
+                    notifyTutorialEmailProcessed();
                     
                     // Calculate rewards/penalties
                     int baseMoney = score / 10;
@@ -875,9 +864,82 @@ public class WorkPhaseActivity extends AppCompatActivity {
             }).show();
     }
 
-    private void showTutorialOverlay() {
-        tvTutorialMessage.setText(tutorialManager.getCurrentStepMessage());
-        tutorialOverlay.setVisibility(View.VISIBLE);
+    private void startSpotlightTutorial() {
+        tutorialOverlayManager = new TutorialOverlayManager(this);
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+
+        // Helper: compute text position based on target view Y coordinate
+        java.util.function.Function<Integer, TutorialStepData.TextPosition> computePos = id -> {
+            View v = findViewById(id);
+            if (v == null) return TutorialStepData.TextPosition.AUTO;
+            int[] loc = new int[2];
+            v.getLocationOnScreen(loc);
+            return (loc[1] < screenH / 2) ? TutorialStepData.TextPosition.BOTTOM : TutorialStepData.TextPosition.TOP;
+        };
+
+        // Step 1: Document processing — requires player to actually stamp a document
+        tutorialOverlayManager.addStep(TutorialStepData.builder(R.id.btnViewDocument,
+                        getString(R.string.tutorial_work_document_message))
+                .title(getString(R.string.tutorial_work_document_title))
+                .shape(TutorialStepData.SpotlightShape.ROUNDED_RECT)
+                .position(computePos.apply(R.id.btnViewDocument))
+                .paddingDp(16f)
+                .typewriterDelayMs(25L)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.DOCUMENT_PROCESSED)
+                .build());
+
+        // Step 2: Sanity meter
+        tutorialOverlayManager.addStep(TutorialStepData.builder(R.id.tvSanity,
+                        getString(R.string.tutorial_work_sanity_message))
+                .title(getString(R.string.tutorial_work_sanity_title))
+                .shape(TutorialStepData.SpotlightShape.ROUNDED_RECT)
+                .position(computePos.apply(R.id.tvSanity))
+                .paddingDp(8f)
+                .typewriterDelayMs(25L)
+                .allowSkip(true)
+                .build());
+
+        // Step 3: Email communications — requires player to handle an email
+        tutorialOverlayManager.addStep(TutorialStepData.builder(R.id.btnViewEmail,
+                        getString(R.string.tutorial_work_email_message))
+                .title(getString(R.string.tutorial_work_email_title))
+                .shape(TutorialStepData.SpotlightShape.ROUNDED_RECT)
+                .position(computePos.apply(R.id.btnViewEmail))
+                .paddingDp(16f)
+                .typewriterDelayMs(25L)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.EMAIL_PROCESSED)
+                .build());
+
+        // Step 4: Clock / time management
+        tutorialOverlayManager.addStep(TutorialStepData.builder(R.id.tvClock,
+                        getString(R.string.tutorial_work_clock_message))
+                .title(getString(R.string.tutorial_work_clock_title))
+                .shape(TutorialStepData.SpotlightShape.ROUNDED_RECT)
+                .position(computePos.apply(R.id.tvClock))
+                .paddingDp(8f)
+                .typewriterDelayMs(30L)
+                .allowSkip(true)
+                .build());
+
+        tutorialOverlayManager
+                .setOnTutorialCompleteListener(() -> {
+                    tutorialManager.advanceToNextStep();
+                    startWorkDayTimer();
+                })
+                .setOnTutorialStepListener(new TutorialOverlayManager.OnTutorialStepListener() {
+                    @Override
+                    public void onStepShown(int stepIndex, TutorialStepData step) {
+                        // Timer stays paused while tutorial steps show
+                    }
+
+                    @Override
+                    public void onStepAdvanced(int stepIndex) {
+                        // Step advanced
+                    }
+                })
+                .start();
     }
 
     private void showSkipTutorialConfirmation() {
@@ -886,7 +948,9 @@ public class WorkPhaseActivity extends AppCompatActivity {
             .setMessage("Are you sure you want to skip the tutorial?")
             .setPositiveButton("Yes", (d, w) -> {
                 tutorialManager.skip();
-                tutorialOverlay.setVisibility(View.GONE);
+                if (tutorialOverlayManager != null) {
+                    tutorialOverlayManager.dismiss(true);
+                }
                 startWorkDayTimer();
                 Toast.makeText(this, "Tutorial Skipped", Toast.LENGTH_SHORT).show();
             })
@@ -895,41 +959,20 @@ public class WorkPhaseActivity extends AppCompatActivity {
     }
 
     private void showSkipTutorialConfirmationDialog() {
-        // Inflate custom dialog layout
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_skip_tutorial, null);
-        
-        // Get dialog views
-        CheckBox cbNeverShowAgain = dialogView.findViewById(R.id.cbNeverShowAgain);
-        Button btnYes = dialogView.findViewById(R.id.btnYes);
-        Button btnNo = dialogView.findViewById(R.id.btnNo);
-
-        // Create dialog
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setView(dialogView)
+        new AlertDialog.Builder(this)
+            .setTitle("Skip Tutorial?")
+            .setMessage("Are you sure you want to skip the tutorial?")
             .setCancelable(false)
-            .create();
-
-        // Set up button listeners
-        btnNo.setOnClickListener(v -> {
-            // User wants to do tutorial, show it normally
-            dialog.dismiss();
-            showTutorialOverlay();
-        });
-
-        btnYes.setOnClickListener(v -> {
-            // User wants to skip tutorial
-            if (cbNeverShowAgain.isChecked()) {
-                // Mark tutorial as permanently skipped
-                gameManager.setTutorialCompleted(true);
-            }
-            
-            tutorialManager.skip();
-            dialog.dismiss();
-            startWorkDayTimer();
-            Toast.makeText(this, "Tutorial Skipped", Toast.LENGTH_SHORT).show();
-        });
-
-        dialog.show();
+            .setPositiveButton("Yes", (dialog, which) -> {
+                tutorialManager.skip();
+                if (tutorialOverlayManager != null) {
+                    tutorialOverlayManager.dismiss(true);
+                }
+                startWorkDayTimer();
+                Toast.makeText(this, "Tutorial Skipped", Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("No", (dialog, which) -> startSpotlightTutorial())
+            .show();
     }
 
     private void generateInitialEmails() {
@@ -966,13 +1009,19 @@ public class WorkPhaseActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         enableFocusedMode();
-        if (!tutorialManager.isTutorialActive()) startWorkDayTimer();
+        if (!tutorialManager.isTutorialActive() && (tutorialOverlayManager == null || !tutorialOverlayManager.isShowing())) {
+            startWorkDayTimer();
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         stopWorkDayTimer();
+        if (tutorialOverlayManager != null) {
+            tutorialOverlayManager.destroy();
+            tutorialOverlayManager = null;
+        }
         // Auto-save game state when activity is paused
         if (gameManager != null) {
             gameManager.saveGame(this);
@@ -992,16 +1041,15 @@ public class WorkPhaseActivity extends AppCompatActivity {
         stopWorkDayTimer();
         isRadialMenuShowing = true;
 
-        radialMenuOverlay = LayoutInflater.from(this).inflate(R.layout.dialog_radial_pause_menu, null);
+        radialMenuOverlay = LayoutInflater.from(this).inflate(R.layout.dialog_pause_menu, null);
         
         View dimBackground = radialMenuOverlay.findViewById(R.id.dimBackground);
-        androidx.constraintlayout.widget.ConstraintLayout radialMenuContainer = radialMenuOverlay.findViewById(R.id.radialMenuContainer);
-        View background = radialMenuOverlay.findViewById(R.id.quarterCircleBackground);
+        androidx.constraintlayout.widget.ConstraintLayout pauseContainer = radialMenuOverlay.findViewById(R.id.pauseContainer);
         
-        ImageView btnResume = radialMenuOverlay.findViewById(R.id.btnResume);
-        ImageView btnRestart = radialMenuOverlay.findViewById(R.id.btnRestart);
-        ImageView btnSettings = radialMenuOverlay.findViewById(R.id.btnSettings);
-        ImageView btnMainMenu = radialMenuOverlay.findViewById(R.id.btnMainMenu);
+        Button btnResume = radialMenuOverlay.findViewById(R.id.btnResume);
+        Button btnRestart = radialMenuOverlay.findViewById(R.id.btnRestart);
+        Button btnSettings = radialMenuOverlay.findViewById(R.id.btnSettings);
+        Button btnMainMenu = radialMenuOverlay.findViewById(R.id.btnMainMenu);
         
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -1012,17 +1060,13 @@ public class WorkPhaseActivity extends AppCompatActivity {
         // Setup entrance animations
         dimBackground.animate().alpha(1f).setDuration(400).start();
         
-        radialMenuContainer.setVisibility(View.VISIBLE);
-        radialMenuContainer.setAlpha(0f);
-        radialMenuContainer.setRotation(45f);
-        radialMenuContainer.setScaleX(0.7f);
-        radialMenuContainer.setScaleY(0.7f);
+        pauseContainer.setVisibility(View.VISIBLE);
+        pauseContainer.setAlpha(0f);
+        pauseContainer.setTranslationX(300f);
         
-        radialMenuContainer.animate()
+        pauseContainer.animate()
                 .alpha(1f)
-                .rotation(0f)
-                .scaleX(1f)
-                .scaleY(1f)
+                .translationX(0f)
                 .setDuration(400)
                 .setInterpolator(new DecelerateInterpolator())
                 .start();
@@ -1061,12 +1105,12 @@ public class WorkPhaseActivity extends AppCompatActivity {
         if (radialMenuOverlay == null) return;
         
         View dimBackground = radialMenuOverlay.findViewById(R.id.dimBackground);
-        androidx.constraintlayout.widget.ConstraintLayout container = radialMenuOverlay.findViewById(R.id.radialMenuContainer);
+        androidx.constraintlayout.widget.ConstraintLayout pauseContainer = radialMenuOverlay.findViewById(R.id.pauseContainer);
         
-        ImageView btnResume = radialMenuOverlay.findViewById(R.id.btnResume);
-        ImageView btnRestart = radialMenuOverlay.findViewById(R.id.btnRestart);
-        ImageView btnSettings = radialMenuOverlay.findViewById(R.id.btnSettings);
-        ImageView btnMainMenu = radialMenuOverlay.findViewById(R.id.btnMainMenu);
+        Button btnResume = radialMenuOverlay.findViewById(R.id.btnResume);
+        Button btnRestart = radialMenuOverlay.findViewById(R.id.btnRestart);
+        Button btnSettings = radialMenuOverlay.findViewById(R.id.btnSettings);
+        Button btnMainMenu = radialMenuOverlay.findViewById(R.id.btnMainMenu);
 
         dimBackground.animate().alpha(0f).setDuration(300).start();
         
@@ -1076,11 +1120,9 @@ public class WorkPhaseActivity extends AppCompatActivity {
         animateIconExit(btnSettings, 100);
         animateIconExit(btnResume, 150);
 
-        container.animate()
+        pauseContainer.animate()
                 .alpha(0f)
-                .rotation(45f)
-                .scaleX(0.7f)
-                .scaleY(0.7f)
+                .translationX(300f)
                 .setDuration(350)
                 .setInterpolator(new AccelerateInterpolator())
                 .withEndAction(() -> {
@@ -1091,7 +1133,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
                 .start();
     }
     
-    private void animateIconEntrance(ImageView icon, long delay) {
+    private void animateIconEntrance(View icon, long delay) {
         icon.setAlpha(0f);
         icon.setScaleX(0.5f);
         icon.setScaleY(0.5f);
@@ -1105,7 +1147,7 @@ public class WorkPhaseActivity extends AppCompatActivity {
                 .start();
     }
     
-    private void animateIconExit(ImageView icon, long delay) {
+    private void animateIconExit(View icon, long delay) {
         icon.animate()
                 .alpha(0f)
                 .scaleX(0.5f)
@@ -1156,6 +1198,15 @@ public class WorkPhaseActivity extends AppCompatActivity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             enableFocusedMode();
+        }
+    }
+
+    private void notifyTutorialEmailProcessed() {
+        if (tutorialOverlayManager != null && tutorialOverlayManager.isShowing()) {
+            tutorialOverlayManager.onActionPerformed(TutorialAction.EMAIL_PROCESSED);
+        }
+        if (tutorialManager.isWaitingForAction(TutorialAction.EMAIL_PROCESSED)) {
+            tutorialManager.advanceToNextStep();
         }
     }
 }

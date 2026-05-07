@@ -106,6 +106,10 @@ public class IntroActivity extends AppCompatActivity {
 
         StoryFrame frame = storyFrames.get(index);
         ivStoryScene.setImageResource(frame.imageResId);
+        
+        // Add professional glitch effect on frame change
+        GlitchEffect.applyGlitch(ivStoryScene);
+
         currentText = frame.text;
         charIndex = 0;
         isTyping = true;
@@ -186,13 +190,26 @@ public class IntroActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        // Clean up handlers when paused to prevent leaks
+        if (typewriterHandler != null) {
+            typewriterHandler.removeCallbacksAndMessages(null);
+        }
+        if (autoAdvanceHandler != null) {
+            autoAdvanceHandler.removeCallbacksAndMessages(null);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (typewriterHandler != null && typewriterRunnable != null) {
-            typewriterHandler.removeCallbacks(typewriterRunnable);
+        // Final cleanup (redundant but safe)
+        if (typewriterHandler != null) {
+            typewriterHandler.removeCallbacksAndMessages(null);
         }
-        if (autoAdvanceHandler != null && autoAdvanceRunnable != null) {
-            autoAdvanceHandler.removeCallbacks(autoAdvanceRunnable);
+        if (autoAdvanceHandler != null) {
+            autoAdvanceHandler.removeCallbacksAndMessages(null);
         }
     }
 }

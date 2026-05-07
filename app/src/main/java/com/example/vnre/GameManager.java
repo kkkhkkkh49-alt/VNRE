@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
 
 public class GameManager {
 
@@ -36,6 +35,47 @@ public class GameManager {
 
     // Singleton instance
     private static GameManager instance;
+
+    /**
+     * Listener for game state changes (Money, Energy, Sanity, Time)
+     */
+    public interface OnStateChangedListener {
+        void onStatsChanged(float energy, float sanity, int money, float time);
+        void onDayAdvanced(int day);
+        void onGameOver(String reason);
+    }
+
+    private final List<OnStateChangedListener> listeners = new ArrayList<>();
+
+    public void addListener(OnStateChangedListener listener) {
+        if (!listeners.contains(listener)) {
+            listeners.add(listener);
+            // Initial update
+            listener.onStatsChanged(energy, sanity, money, timeOfDay);
+        }
+    }
+
+    public void removeListener(OnStateChangedListener listener) {
+        listeners.remove(listener);
+    }
+
+    private void notifyStatsChanged() {
+        for (OnStateChangedListener listener : listeners) {
+            listener.onStatsChanged(energy, sanity, money, timeOfDay);
+        }
+    }
+
+    private void notifyDayAdvanced() {
+        for (OnStateChangedListener listener : listeners) {
+            listener.onDayAdvanced(currentDay);
+        }
+    }
+
+    private void notifyGameOver(String reason) {
+        for (OnStateChangedListener listener : listeners) {
+            listener.onGameOver(reason);
+        }
+    }
 
     private GameManager() {
         // Initialize starting values
@@ -158,21 +198,25 @@ public class GameManager {
     // Setters
     public void setMoney(int money) {
         this.money = money;
+        notifyStatsChanged();
         checkGameOverStates();
     }
 
     public void setEnergy(float energy) {
         this.energy = Math.max(0, Math.min(MAX_ENERGY, energy));
+        notifyStatsChanged();
         checkGameOverStates();
     }
 
     public void setSanity(float sanity) {
         this.sanity = Math.max(0, Math.min(MAX_SANITY, sanity));
+        notifyStatsChanged();
         checkGameOverStates();
     }
 
     public void setTimeOfDay(float timeOfDay) {
         this.timeOfDay = Math.max(0, Math.min(23.99f, timeOfDay));
+        notifyStatsChanged();
     }
 
     // Modify sanity by a given amount
@@ -194,13 +238,13 @@ public class GameManager {
         // Condition 1: Exhaustion - if energy <= 0, player passed out at work and was fired
         if (energy <= 0f) {
             isGameOver = true;
-            System.out.println("GAME OVER: You passed out from exhaustion and were fired!");
+            notifyGameOver("You passed out from exhaustion and were fired!");
         }
 
         // Condition 2: Eviction - if money < 0, player can't pay rent and is evicted
         if (money < 0) {
             isGameOver = true;
-            System.out.println("GAME OVER: You couldn't pay rent and were evicted!");
+            notifyGameOver("You couldn't pay rent and were evicted!");
         }
     }
 
@@ -215,6 +259,8 @@ public class GameManager {
             energy = 120.0f; // Grant 120% energy for the day
             hasCoffeeBuff = false; // Consume the buff
         }
+        notifyDayAdvanced();
+        notifyStatsChanged();
     }
 
     // Sleep Calculation Function
@@ -250,6 +296,9 @@ public class GameManager {
         // Advance to next day
         currentDay++;
         timeOfDay = 8; // Wake up at 8:00 AM
+        
+        notifyDayAdvanced();
+        notifyStatsChanged();
         
         // Check for burnout penalty
         if (sanity <= 0) {

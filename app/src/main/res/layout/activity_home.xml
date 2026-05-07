@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="@dimen/medium_padding"
-    android:background="#F5F5F5"
+    android:background="@color/bg_dark"
     tools:context=".HomeActivity">
 
     <!-- Left Panel: Status & Clock -->
@@ -14,7 +14,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
-        android:background="#FFFFFF"
+        android:background="@color/bg_panel"
         android:padding="@dimen/medium_padding"
         android:layout_marginEnd="@dimen/medium_margin"
         app:layout_constraintTop_toTopOf="parent"
@@ -23,64 +23,75 @@
         app:layout_constraintWidth_percent="0.4">
 
         <TextView
+            style="@style/TerminalText.Header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Home Phase"
-            android:textSize="@dimen/header_text_size"
-            android:textStyle="bold"
+            android:text="@string/home_phase_title"
             android:layout_marginBottom="@dimen/medium_margin" />
 
         <!-- Sanity -->
         <TextView
             android:id="@+id/tvSanity"
+            style="@style/TerminalText.SubHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Sanity: 100%"
-            android:textSize="@dimen/medium_text_size"
             android:layout_marginBottom="@dimen/tiny_margin" />
 
         <ProgressBar
             android:id="@+id/pbSanity"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height_small"
+            android:layout_height="@dimen/spacing_2"
             android:progress="100"
             android:max="100"
+            android:progressTint="@color/terminal_secondary"
+            android:progressBackgroundTint="@color/bg_dark"
             android:layout_marginBottom="@dimen/small_margin" />
 
         <!-- Energy -->
         <TextView
             android:id="@+id/tvEnergy"
+            style="@style/TerminalText.SubHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Energy: 100%"
-            android:textSize="@dimen/medium_text_size"
             android:layout_marginBottom="@dimen/tiny_margin" />
 
         <ProgressBar
             android:id="@+id/pbEnergy"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height_small"
+            android:layout_height="@dimen/spacing_2"
             android:progress="100"
             android:max="100"
+            android:progressTint="@color/terminal_accent"
+            android:progressBackgroundTint="@color/bg_dark"
             android:layout_marginBottom="@dimen/medium_margin" />
 
         <!-- Money -->
         <TextView
             android:id="@+id/tvMoney"
+            style="@style/TerminalText.Data"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Money: $0"
-            android:textSize="@dimen/medium_text_size"
+            android:textColor="@color/terminal_success"
+            android:layout_marginBottom="@dimen/large_margin" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/terminal_text_dim"
             android:layout_marginBottom="@dimen/large_margin" />
 
         <!-- Clock -->
         <TextView
             android:id="@+id/tvClock"
+            style="@style/TerminalText.Header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="8:00 AM"
-            android:textSize="@dimen/large_text_size"
-            android:textStyle="bold"
             android:layout_gravity="center" />
     </LinearLayout>
 
@@ -102,156 +113,81 @@
             android:gravity="center"
             android:padding="@dimen/small_padding">
 
-            <!-- Exercise -->
+            <!-- Play Games -->
             <Button
-                android:id="@+id/btnExercise"
+                android:id="@+id/btnPlayGames"
+                style="@style/PauseMenuButton"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="🏃 Exercise"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#4CAF50"
-                android:textColor="#FFFFFF" />
+                android:text="@string/process_video_games"
+                android:layout_marginBottom="@dimen/tiny_margin" />
 
             <TextView
+                android:id="@+id/tvGamesInfo"
+                style="@style/TerminalText.Status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cost: 1.5 hours | Sanity: +25 | Energy: +10"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
-                android:gravity="center"
-                android:layout_marginBottom="@dimen/medium_margin" />
-
-            <!-- Meditation -->
-            <Button
-                android:id="@+id/btnMeditate"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="🧘 Meditate"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#9C27B0"
-                android:textColor="#FFFFFF" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Cost: 0.5 hours | Sanity: +30 | Energy: +5"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
+                android:text="Cost: 2.0 hours | Sanity Gain: 30"
                 android:gravity="center"
                 android:layout_marginBottom="@dimen/medium_margin" />
 
             <!-- Social -->
             <Button
                 android:id="@+id/btnSocial"
+                style="@style/PauseMenuButton"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="👥 Socialize"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#FF9800"
-                android:textColor="#FFFFFF" />
+                android:text="@string/process_socialize"
+                android:layout_marginBottom="@dimen/tiny_margin" />
 
             <TextView
+                style="@style/TerminalText.Status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Cost: 2.0 hours | Sanity: +35 | Money: -$15"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
                 android:gravity="center"
                 android:layout_marginBottom="@dimen/medium_margin" />
 
             <!-- Hobby -->
             <Button
                 android:id="@+id/btnHobby"
+                style="@style/PauseMenuButton"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="🎨 Hobby"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#E91E63"
-                android:textColor="#FFFFFF" />
+                android:text="@string/process_hobby"
+                android:layout_marginBottom="@dimen/tiny_margin" />
 
             <TextView
+                style="@style/TerminalText.Status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Cost: 1.0 hours | Sanity: +20 | Money: -$10"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
                 android:gravity="center"
                 android:layout_marginBottom="@dimen/large_margin" />
 
-            <!-- Play Games -->
-            <Button
-                android:id="@+id/btnPlayGames"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="🎮 Play Video Games"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#2196F3"
-                android:textColor="#FFFFFF" />
-
-            <TextView
-                android:id="@+id/tvGamesInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Cost: 2.0 hours | Sanity Gain: 30"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
-                android:gravity="center"
-                android:layout_marginBottom="@dimen/medium_margin" />
-
-            <!-- Watch TV -->
-            <Button
-                android:id="@+id/btnWatchTV"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="📺 Watch TV"
-                android:textSize="@dimen/medium_text_size"
-                android:layout_marginBottom="@dimen/tiny_margin"
-                android:background="#607D8B"
-                android:textColor="#FFFFFF" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Cost: 1.0 hours | Sanity Gain: 15"
-                android:textSize="@dimen/small_text_size"
-                android:textColor="#666666"
-                android:gravity="center"
-                android:layout_marginBottom="@dimen/medium_margin" />
-
             <Button
                 android:id="@+id/btnShop"
+                style="@style/PauseMenuButton"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="🛒 Shop"
-                android:textSize="@dimen/medium_text_size"
-                android:background="#3F51B5"
-                android:textColor="#FFFFFF"
+                android:text="@string/system_shop"
                 android:layout_marginBottom="@dimen/medium_margin" />
 
             <!-- Sleep Button -->
             <Button
                 android:id="@+id/btnSleep"
+                style="@style/PauseMenuButton"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height_large"
-                android:text="😴 Go to Sleep"
-                android:textSize="@dimen/large_text_size"
-                android:textStyle="bold"
-                android:background="#212121"
-                android:textColor="#FFFFFF" />
+                android:text="@string/initiate_sleep"
+                android:textColor="@color/terminal_accent"
+                android:backgroundTint="#333B82F6" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Tutorial Overlay - Hidden by default, shown by TutorialManager on Day 1 -->
-    <include
-        layout="@layout/layout_tutorial_overlay"
-        android:id="@+id/tutorialOverlay"
+    <!-- Professional CRT Overlay - Always on top -->
+    <com.example.vnre.CRTOverlayView
+        android:id="@+id/crtOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:alpha="0.4"
+        android:visibility="visible"
+        android:elevation="100dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

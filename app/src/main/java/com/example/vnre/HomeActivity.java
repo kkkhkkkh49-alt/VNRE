@@ -11,16 +11,10 @@ import androidx.appcompat.app.AppCompatActivity;
 public class HomeActivity extends AppCompatActivity {
 
     private GameManager game;
-    private TutorialManager tutorialManager;
     private TextView tvSanity, tvEnergy, tvMoney, tvClock, tvGamesInfo;
     private ProgressBar pbSanity, pbEnergy;
-    private Button btnPlayGames, btnWatchTV, btnSleep, btnShop, btnExercise, btnMeditate, btnSocial, btnHobby;
+    private Button btnPlayGames, btnSleep, btnShop, btnSocial, btnHobby;
     
-    // Tutorial UI Components
-    private View tutorialOverlay;
-    private TextView tvTutorialMessage;
-    private Button btnTutorialDismiss;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,9 +24,49 @@ public class HomeActivity extends AppCompatActivity {
         enableFocusedMode();
 
         game = GameManager.getInstance();
-        tutorialManager = TutorialManager.getInstance();
 
-        // Initialize views
+        initializeViews();
+        setupGameManagerListener();
+        setupClickListeners();
+        
+        // Start atmospheric effects
+        GlitchEffect.startRecurringGlitch(findViewById(R.id.statusPanel), 8000, 20000);
+    }
+
+    private void setupGameManagerListener() {
+        game.addListener(new GameManager.OnStateChangedListener() {
+            @Override
+            public void onStatsChanged(float energy, float sanity, int money, float time) {
+                runOnUiThread(() -> {
+                    tvSanity.setText(String.format(java.util.Locale.getDefault(), "Sanity: %.0f%%", sanity));
+                    tvEnergy.setText(String.format(java.util.Locale.getDefault(), "Energy: %.0f%%", energy));
+                    tvMoney.setText(String.format(java.util.Locale.getDefault(), "Credits: $%d", money));
+                    tvClock.setText(formatTime(time));
+
+                    pbSanity.setProgress((int) sanity);
+                    pbEnergy.setProgress((int) energy);
+                    
+                    // Update games info text based on gaming PC upgrade
+                    float gamesSanityGain = game.hasGamingPC() ? 40.0f : 20.0f;
+                    tvGamesInfo.setText(String.format(java.util.Locale.getDefault(), "Cost: 2.0 hours | Sanity Gain: %.0f", gamesSanityGain));
+                });
+            }
+
+            @Override
+            public void onDayAdvanced(int day) {}
+
+            @Override
+            public void onGameOver(String reason) {
+                runOnUiThread(() -> {
+                    Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                });
+            }
+        });
+    }
+
+    private void initializeViews() {
         tvSanity = findViewById(R.id.tvSanity);
         tvEnergy = findViewById(R.id.tvEnergy);
         tvMoney = findViewById(R.id.tvMoney);
@@ -41,173 +75,47 @@ public class HomeActivity extends AppCompatActivity {
         pbSanity = findViewById(R.id.pbSanity);
         pbEnergy = findViewById(R.id.pbEnergy);
         btnPlayGames = findViewById(R.id.btnPlayGames);
-        btnWatchTV = findViewById(R.id.btnWatchTV);
         btnSleep = findViewById(R.id.btnSleep);
         btnShop = findViewById(R.id.btnShop);
-        btnExercise = findViewById(R.id.btnExercise);
-        btnMeditate = findViewById(R.id.btnMeditate);
         btnSocial = findViewById(R.id.btnSocial);
         btnHobby = findViewById(R.id.btnHobby);
-        
-        // Initialize tutorial overlay views
-        tutorialOverlay = findViewById(R.id.tutorialOverlay);
-        tvTutorialMessage = tutorialOverlay.findViewById(R.id.tvTutorialMessage);
-        btnTutorialDismiss = tutorialOverlay.findViewById(R.id.btnTutorialDismiss);
-        
-        // Initialize tutorial overlay
-        initializeTutorialOverlay();
-
-        // Set button listeners
-        btnPlayGames.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Calculate sanity gain based on gaming PC upgrade
-                float sanityGain = game.hasGamingPC() ? 40.0f : 20.0f;
-                performActivity(2.0f / 60f, sanityGain, 0, 0); // 2.0 minutes
-            }
-        });
-
-        btnWatchTV.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                performActivity(1.0f / 60f, 15.0f, 0, 0); // 1.0 minutes
-            }
-        });
-
-        btnSleep.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                goToSleep();
-            }
-        });
-
-        btnShop.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openShop();
-            }
-        });
-
-        // Exercise button listener
-        btnExercise.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                performActivity(1.5f / 60f, 25.0f, 10.0f, 0); // 1.5 minutes
-            }
-        });
-
-        // Meditation button listener
-        btnMeditate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                performActivity(0.5f / 60f, 30.0f, 5.0f, 0); // 0.5 minutes
-            }
-        });
-
-        // Social button listener
-        btnSocial.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                performActivity(2.0f / 60f, 35.0f, 0, -15); // 2.0 minutes
-            }
-        });
-
-        // Hobby button listener
-        btnHobby.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                performActivity(1.0f / 60f, 20.0f, 0, -10); // 1.0 minutes
-            }
-        });
-
-        // Enable immersive mode
-        enableFocusedMode();
-
-        // Update UI
-        updateUI();
-        
-        // TUTORIAL: Show HOME_ACTIONS tutorial if on Day 1 and at HOME_ACTIONS step
-        if (tutorialManager.isTutorialActive() && tutorialManager.isAtHomeActionsStep()) {
-            showTutorialOverlay();
-        }
-    }
-    
-    /**
-     * Initialize tutorial overlay and set up dismiss button listener
-     * The dismiss button completes the tutorial and hides the overlay
-     */
-    private void initializeTutorialOverlay() {
-        btnTutorialDismiss.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                handleTutorialDismiss();
-            }
-        });
-    }
-    
-    /**
-     * Show the tutorial overlay with the current step's message
-     */
-    private void showTutorialOverlay() {
-        if (!tutorialManager.isTutorialActive()) {
-            return;
-        }
-        
-        // Set the message for the current step
-        tvTutorialMessage.setText(tutorialManager.getCurrentStepMessage());
-        
-        // Show the overlay
-        tutorialOverlay.setVisibility(View.VISIBLE);
-    }
-    
-    /**
-     * Hide the tutorial overlay
-     */
-    private void hideTutorialOverlay() {
-        tutorialOverlay.setVisibility(View.GONE);
-    }
-    
-    /**
-     * Handle tutorial dismiss button click
-     * Completes the tutorial and marks it as DONE
-     */
-    private void handleTutorialDismiss() {
-        hideTutorialOverlay();
-        
-        // Advance to DONE state - tutorial will never show again
-        tutorialManager.advanceToNextStep(); // Moves from HOME_ACTIONS to DONE
     }
 
-    // Perform activity with time cost, sanity gain, energy gain, and money cost
+    private void setupClickListeners() {
+        btnPlayGames.setOnClickListener(v -> {
+            float sanityGain = game.hasGamingPC() ? 40.0f : 20.0f;
+            performActivity(2.0f, sanityGain, 0, 0); 
+        });
+
+        btnSleep.setOnClickListener(v -> goToSleep());
+        btnShop.setOnClickListener(v -> openShop());
+
+        btnSocial.setOnClickListener(v -> performActivity(2.0f, 35.0f, 0, -15));
+        btnHobby.setOnClickListener(v -> performActivity(1.0f, 20.0f, 0, -10));
+    }
+
+    // Perform activity with time cost (hours), sanity gain, energy gain, and money cost
     private void performActivity(float costInHours, float sanityGain, float energyGain, int moneyCost) {
         float currentTime = game.getTimeOfDay();
         float newTime = currentTime + costInHours;
 
-        // Check if player has enough money for paid activities
         if (moneyCost < 0 && game.getMoney() < Math.abs(moneyCost)) {
-            android.widget.Toast.makeText(this, "Not enough money!", android.widget.Toast.LENGTH_SHORT).show();
+            android.widget.Toast.makeText(this, "INSUFFICIENT CREDITS", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Check if activity would exceed 2:00 AM (26.0f in 24-hour format)
         if (newTime >= 26.0f) {
-            // Not enough time, force sleep
             goToSleep();
             return;
         }
 
-        // Have enough time, perform activity
-        game.setTimeOfDay((int) newTime);
+        game.setTimeOfDay(newTime);
         game.modifySanity(sanityGain);
         game.modifyEnergy(energyGain);
         game.setMoney(game.getMoney() + moneyCost);
-
-        // Check if time reached 2:00 AM after activity
-        if (game.getTimeOfDay() >= 26) {
-            goToSleep();
-        }
-
-        updateUI();
+        
+        // Visual feedback
+        GlitchEffect.applyGlitch(findViewById(R.id.statusPanel));
     }
 
     // Open the shop dialog

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Terminal Text Style -->
+    <style name="TerminalText" parent="Widget.MaterialComponents.TextView">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/terminal_text</item>
+        <item name="android:letterSpacing">0.1</item>
+    </style>
+
+    <style name="TerminalText.Header">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/terminal_primary</item>
+    </style>
+
+    <style name="TerminalText.SubHeader">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/terminal_secondary</item>
+    </style>
+
+    <style name="TerminalText.Data">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TerminalText.Status">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.2</item>
+    </style>
+
+    <style name="TerminalText.Warning">
+        <item name="android:textColor">@color/terminal_warning</item>
+    </style>
+
+    <style name="TerminalText.Error">
+        <item name="android:textColor">@color/terminal_error</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

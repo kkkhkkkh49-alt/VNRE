@@ -36,4 +36,12 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Professional CRT Overlay - Always on top -->
+    <com.example.vnre.CRTOverlayView
+        android:id="@+id/crtOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.3"
+        android:visibility="visible" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

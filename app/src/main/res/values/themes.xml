@@ -1,8 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.VNRE" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Blue color scheme to replace default purple -->
+        <item name="colorPrimary">#3b82f6</item>
+        <item name="colorPrimaryDark">#2563eb</item>
+        <item name="colorAccent">#60a5fa</item>
     </style>
 
     <style name="Theme.VNRE" parent="Base.Theme.VNRE" />

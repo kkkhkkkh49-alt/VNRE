@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/logo_with_letters">
+
+    <target
+        android:name="outer_diamond"
+        android:animation="@animator/diamond_scale_animator"/>
+
+    <target
+        android:name="inner_diamond"
+        android:animation="@animator/inner_diamond_animator"/>
+
+    <target
+        android:name="center_circle"
+        android:animation="@animator/circle_pulse_animator"/>
+
+    <target
+        android:name="letter_v"
+        android:animation="@animator/letter_pop_animator"/>
+
+    <target
+        android:name="letter_n"
+        android:animation="@animator/letter_pop_animator"/>
+
+    <target
+        android:name="letter_r"
+        android:animation="@animator/letter_pop_animator"/>
+
+    <target
+        android:name="letter_e"
+        android:animation="@animator/letter_pop_animator"/>
+</animated-vector>

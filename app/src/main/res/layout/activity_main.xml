@@ -1,151 +1,154 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#1a1a2e"
-    tools:context=".MainActivity">
+    android:background="@drawable/main_menu_background">
 
-    <!-- Game Logo/Title -->
+    <!-- Center logo for intro animation -->
+    <ImageView
+        android:id="@+id/logoCenter"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_gravity="center"
+        android:src="@drawable/animated_logo_animator"
+        android:alpha="0"
+        android:scaleType="centerInside" />
+
+    <!-- Progress bar container -->
     <LinearLayout
-        android:id="@+id/titleContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:id="@+id/progressContainer"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="140dp"
         android:orientation="vertical"
-        android:gravity="center"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/menuContainer"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_percent="0.35">
+        android:alpha="0">
 
+        <ProgressBar
+            android:id="@+id/loadingProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:progressDrawable="@drawable/progress_bar_layer"
+            android:max="100"
+            android:progress="0"
+            android:indeterminate="false"/>
+
+        <TextView
+            android:id="@+id/loadingText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:text="INITIALIZING SYSTEM..."
+            android:textColor="#60A5FA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.2"/>
+    </LinearLayout>
+
+    <!-- Left side logo (final position) -->
+    <ImageView
+        android:id="@+id/logoLeft"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="48dp"
+        android:src="@drawable/animated_logo_animator"
+        android:alpha="0"
+        android:scaleType="centerInside" />
+
+    <!-- Right-aligned Menu Buttons -->
+    <LinearLayout
+        android:id="@+id/menuContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="32dp"
+        android:translationX="150dp">
+
+        <!-- Title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="VNRE"
-            android:textSize="@dimen/display_large_text_size"
+            android:textColor="#3B82F6"
+            android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#2563eb"
-            android:letterSpacing="0.15"
-            android:shadowColor="#000000"
-            android:shadowDx="0"
-            android:shadowDy="4"
-            android:shadowRadius="8" />
+            android:fontFamily="monospace"
+            android:letterSpacing="0.2"
+            android:layout_marginBottom="8dp"
+            android:alpha="0" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VIRTUAL OFFICE SURVIVAL"
-            android:textSize="@dimen/title_medium_text_size"
-            android:textColor="#a0a0a0"
-            android:letterSpacing="0.2"
-            android:layout_marginTop="@dimen/spacing_2" />
-    </LinearLayout>
-
-    <!-- Main Menu Container -->
-    <LinearLayout
-        android:id="@+id/menuContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="@dimen/spacing_4"
-        app:layout_constraintTop_toBottomOf="@+id/titleContainer"
-        app:layout_constraintBottom_toTopOf="@+id/footerContainer"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintWidth_percent="0.65"
-        app:layout_constraintHorizontal_bias="0.5">
+            android:text="Verify. Survive. Repeat."
+            android:textColor="#60A5FA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.1"
+            android:layout_marginBottom="24dp"
+            android:alpha="0" />
 
         <Button
             android:id="@+id/btnStartGame"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/button_height_small"
-            android:minWidth="160dp"
-            android:text="▶ START GAME"
-            android:textSize="@dimen/body_medium_text_size"
-            android:textStyle="bold"
-            android:textColor="#ffffff"
-            android:backgroundTint="#e94560"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:padding="@dimen/spacing_2"
-            android:layout_marginBottom="@dimen/spacing_2"
-            android:stateListAnimator="@null" />
+            style="@style/PauseMenuButton"
+            android:text="Start Game"
+            android:alpha="0" />
 
         <Button
             android:id="@+id/btnContinue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/button_height_small"
-            android:minWidth="160dp"
-            android:text="▶ CONTINUE"
-            android:textSize="@dimen/body_medium_text_size"
-            android:textStyle="bold"
-            android:textColor="#ffffff"
-            android:backgroundTint="#1e40af"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:padding="@dimen/spacing_2"
-            android:layout_marginBottom="@dimen/spacing_2"
-            android:stateListAnimator="@null"
+            style="@style/PauseMenuButton"
+            android:text="Continue"
+            android:alpha="0"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnSettings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/button_height_small"
-            android:minWidth="160dp"
-            android:text="⚙ SETTINGS"
-            android:textSize="@dimen/body_medium_text_size"
-            android:textStyle="bold"
-            android:textColor="#ffffff"
-            android:backgroundTint="#1e40af"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:padding="@dimen/spacing_2"
-            android:layout_marginBottom="@dimen/spacing_2"
-            android:stateListAnimator="@null" />
+            style="@style/PauseMenuButton"
+            android:text="Settings"
+            android:alpha="0" />
 
         <Button
             android:id="@+id/btnWiki"
+            style="@style/PauseMenuButton"
+            android:text="How to Play"
+            android:alpha="0" />
+
+        <!-- Status Footer -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="@dimen/button_height_small"
-            android:minWidth="160dp"
-            android:text="ℹ HOW TO PLAY"
-            android:textSize="@dimen/body_medium_text_size"
-            android:textStyle="bold"
-            android:textColor="#ffffff"
-            android:backgroundTint="#1e40af"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:padding="@dimen/spacing_2"
-            android:stateListAnimator="@null" />
+            android:orientation="vertical"
+            android:layout_marginTop="24dp"
+            android:alpha="0">
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="1dp"
+                android:background="#333B82F6"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Version 2.0.4"
+                android:textColor="#333B82F6"
+                android:textSize="8sp"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="2dp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Footer with Version -->
-    <LinearLayout
-        android:id="@+id/footerContainer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:layout_marginBottom="@dimen/spacing_6"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+    <!-- Professional CRT Overlay - Always on top -->
+    <com.example.vnre.CRTOverlayView
+        android:id="@+id/crtOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.4"
+        android:visibility="visible" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="v2.0.0"
-            android:textSize="@dimen/label_small_text_size"
-            android:textColor="#505050"
-            android:fontFamily="sans-serif-medium" />
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

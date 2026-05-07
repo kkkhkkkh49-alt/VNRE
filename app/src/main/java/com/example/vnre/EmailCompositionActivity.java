@@ -361,16 +361,62 @@ public class EmailCompositionActivity extends AppCompatActivity {
                     ClipData data = event.getClipData();
                     if (data != null && data.getItemCount() > 0) {
                         String droppedWord = data.getItemAt(0).getText().toString();
+                        Object localState = event.getLocalState();
+
                         if (!slot.isFilled) {
+                            // Empty slot - fill it normally
                             slot.fill(droppedWord);
                             updateBlanksCounter();
-                            
-                            // Remove the dragged word from word bank
+
+                            // Remove the dragged word from word bank if it came from there
                             removeWordFromBank(droppedWord);
-                            
+
                             // Check if all blanks filled
                             if (filledBlanksCount == totalBlanks) {
                                 Toast.makeText(EmailCompositionActivity.this, "All blanks filled! Ready to send.", Toast.LENGTH_SHORT).show();
+                            }
+                        } else {
+                            // Slot is already filled - handle replacement or swap
+                            String existingWord = slot.getFilledWord();
+
+                            // Don't do anything if dropping the same word
+                            if (!existingWord.equals(droppedWord)) {
+                                if (localState instanceof View) {
+                                    View sourceView = (View) localState;
+                                    Object sourceTag = sourceView.getTag();
+
+                                    if (sourceTag instanceof Integer) {
+                                        int sourceIndex = (Integer) sourceTag;
+                                        // Word came from another blank - SWAP
+                                        if (sourceIndex >= 0 && sourceIndex < blankSlots.size()) {
+                                            BlankSlot sourceSlot = blankSlots.get(sourceIndex);
+                                            // Put existing word into source slot
+                                            sourceSlot.fill(existingWord);
+                                            // Put dropped word into current slot
+                                            slot.fill(droppedWord);
+                                            Toast.makeText(EmailCompositionActivity.this,
+                                                    "Words swapped!", Toast.LENGTH_SHORT).show();
+                                        }
+                                    } else {
+                                        // Word came from word bank - REPLACE
+                                        // Return existing word to bank
+                                        addWordToBank(existingWord);
+                                        // Fill with new word
+                                        slot.fill(droppedWord);
+                                        // Remove new word from bank
+                                        removeWordFromBank(droppedWord);
+                                        Toast.makeText(EmailCompositionActivity.this,
+                                                "Word replaced!", Toast.LENGTH_SHORT).show();
+                                    }
+                                } else {
+                                    // Word came from word bank - REPLACE
+                                    addWordToBank(existingWord);
+                                    slot.fill(droppedWord);
+                                    removeWordFromBank(droppedWord);
+                                    Toast.makeText(EmailCompositionActivity.this,
+                                            "Word replaced!", Toast.LENGTH_SHORT).show();
+                                }
+                                updateBlanksCounter();
                             }
                         }
                     }
@@ -922,7 +968,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
         final int finalCorrectCount = correctCount;
         
         resultsMessage.append("Correct Answers: ").append(correctCount).append("/").append(totalBlanks).append("\n");
-        resultsMessage.append("Time Used: ").append((120 - timeRemaining)).append(" seconds\n");
+        resultsMessage.append("Time Used: ").append((timeLimitSeconds - timeRemaining)).append(" seconds\n");
         
         if (correctCount == totalBlanks) {
             resultsMessage.append("\n🏆 PERFECT SCORE!");
@@ -1004,10 +1050,15 @@ public class EmailCompositionActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        // Cancel timer when paused to prevent background execution
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
         // Auto-save game state when activity is paused
         GameManager.getInstance().saveGame(this);
     }
-    
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
