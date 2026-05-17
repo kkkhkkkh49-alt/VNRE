@@ -37,7 +37,6 @@ public class CoffeeBreakActivity extends AppCompatActivity {
     private TextView tvSanity, tvEnergy, tvMoney, tvClock;
     private ImageView ivCoffeeAnimation;
     private TextView tvBreakMessage, tvEnergyRecovery;
-    private Button btnReturnToWork;
 
     // Game State
     private GameManager gameManager;
@@ -58,8 +57,6 @@ public class CoffeeBreakActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_coffee_break);
-
         // Initialize game manager
         gameManager = GameManager.getInstance();
         random = new Random();
@@ -76,23 +73,11 @@ public class CoffeeBreakActivity extends AppCompatActivity {
         // Start break timer
         startBreakTimer();
 
-        // Set up return button
-        btnReturnToWork.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                returnToWork();
-            }
-        });
-
         // Set up back press handler
         OnBackPressedCallback onBackPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 // Prevent back button during break
-                // Player must wait for break to complete or use return button
-                if (btnReturnToWork.isEnabled()) {
-                    returnToWork();
-                }
             }
         };
         getOnBackPressedDispatcher().addCallback(this, onBackPressedCallback);
@@ -110,11 +95,7 @@ public class CoffeeBreakActivity extends AppCompatActivity {
         tvMoney = findViewById(R.id.tvMoney);
         tvClock = findViewById(R.id.tvClock);
 
-        // Coffee break components
-        ivCoffeeAnimation = findViewById(R.id.ivCoffeeAnimation);
-        tvBreakMessage = findViewById(R.id.tvBreakMessage);
-        tvEnergyRecovery = findViewById(R.id.tvEnergyRecovery);
-        btnReturnToWork = findViewById(R.id.btnReturnToWork);
+
     }
 
     /**
@@ -155,9 +136,13 @@ public class CoffeeBreakActivity extends AppCompatActivity {
                 }
                 ivCoffeeAnimation.setAlpha(1.0f);
 
-                // Enable return button
-                btnReturnToWork.setEnabled(true);
-                btnReturnToWork.setBackgroundTintList(getResources().getColorStateList(android.R.color.holo_green_dark));
+                // Automatically return to work after a short delay
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        returnToWork();
+                    }
+                }, 1500); // 1.5 second delay before returning
             }
         };
 
@@ -171,7 +156,7 @@ public class CoffeeBreakActivity extends AppCompatActivity {
     private void updateStatusBar() {
         tvSanity.setText(String.format("Sanity: %.0f%%", gameManager.getSanity()));
         tvEnergy.setText(String.format("Energy: %.0f%%", gameManager.getEnergy()));
-        tvMoney.setText(String.format("Money: $%d", gameManager.getMoney()));
+        tvMoney.setText(String.format("Shift pay: $%d", gameManager.getShiftEarnings()));
 
         int hour = (int) gameManager.getTimeOfDay();
         String period = hour >= 12 ? "PM" : "AM";
@@ -196,11 +181,23 @@ public class CoffeeBreakActivity extends AppCompatActivity {
         // Clean up handler
         if (breakHandler != null && breakRunnable != null) {
             breakHandler.removeCallbacks(breakRunnable);
+            breakHandler = null;
+            breakRunnable = null;
         }
 
         // Clean up animation
         if (fadeInOutAnimation != null) {
             fadeInOutAnimation.cancel();
+            fadeInOutAnimation = null;
         }
+        
+        // Clean up coffee animation
+        if (coffeeAnimation != null) {
+            coffeeAnimation.stop();
+            coffeeAnimation = null;
+        }
+        
+        // Clean up game manager reference
+        gameManager = null;
     }
 }

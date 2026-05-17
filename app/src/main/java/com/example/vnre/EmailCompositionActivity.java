@@ -21,6 +21,7 @@ import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
@@ -69,7 +70,29 @@ public class EmailCompositionActivity extends AppCompatActivity {
     // Reply mode
     private boolean isReplyMode = false;
     private boolean phishingDetected = false;
-    
+
+    // Tutorial overlay
+    private TutorialOverlayManager tutorialOverlayManager;
+
+    /** Composition countdown is frozen while the guided overlay is showing */
+    private boolean compositionTimerPausedForTutorial;
+
+    /** Set when the email-game overlay is finished or skipped so {@link #onPause} does not re-save it. */
+    private boolean emailGameTutorialFinished;
+
+    /** True while the guided drag-and-drop tutorial is active for this composition session. */
+    private boolean emailGameGuidedSession;
+
+    /** Guided send finished wrap-up overlays; Back returns results to work phase. */
+    private boolean pendingReturnToWorkAfterTutorial;
+
+    private String pendingResultResponse;
+    private int pendingResultScore;
+    private boolean pendingResultsReady;
+
+    /** Inclusive upper bound for persisted step indices ({@code 0 … EMAIL_GAME_TUTORIAL_LAST_STEP_INDEX}). */
+    private static final int EMAIL_GAME_TUTORIAL_LAST_STEP_INDEX = 6;
+
     // Email templates for different tones
     private EmailTemplate currentTemplate;
     
@@ -77,26 +100,269 @@ public class EmailCompositionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_email_composition);
-        
+
         // Enable focused mode - hide system UI
         enableFocusedMode();
-        
+
         // Get current email from intent
         getCurrentEmail();
-        
+
         // Get reply mode parameters
         getReplyModeParams();
-        
+
         // Initialize UI
         initializeUI();
-        
+
         // Setup listeners
         setupListeners();
-        
-        // Start timer
-        startTimer();
+
+        if (!tryStartEmailCompositionTutorialFromSavedState()) {
+            startCompositionTimerIfEligible();
+        }
     }
-    
+
+    private boolean tryStartEmailCompositionTutorialFromSavedState() {
+        if (SettingsManager.getInstance(this).isNeverShowTutorialAgain()
+                || TutorialManager.isEmailGameTutorialComplete()) {
+            TutorialManager.clearEmailGameTutorialPendingState();
+            return false;
+        }
+
+        TutorialManager.TutorialResumeData resumeData = TutorialManager.getSavedTutorialForResume();
+        if (resumeData != null && resumeData.flow == TutorialFlow.EMAIL_GAME_TUTORIAL) {
+            pauseCompositionTimerForTutorial();
+            beginEmailGameTutorial(clampEmailTutorialStep(resumeData.stepIndex));
+            return true;
+        }
+        TutorialFlow savedFlow = TutorialManager.getSavedTutorialFlowState();
+        if (savedFlow == TutorialFlow.EMAIL_GAME_TUTORIAL) {
+            pauseCompositionTimerForTutorial();
+            beginEmailGameTutorial(0);
+            TutorialManager.clearTutorialFlowState();
+            return true;
+        }
+        return false;
+    }
+
+    private static int clampEmailTutorialStep(int stepIndex) {
+        return Math.max(0, Math.min(stepIndex, EMAIL_GAME_TUTORIAL_LAST_STEP_INDEX));
+    }
+
+    private void pauseCompositionTimerForTutorial() {
+        compositionTimerPausedForTutorial = true;
+        cancelCompositionTimer();
+    }
+
+    private void resumeCompositionTimerAfterTutorial() {
+        compositionTimerPausedForTutorial = false;
+        startCompositionTimerIfEligible();
+    }
+
+    private void cancelCompositionTimer() {
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
+    }
+
+    /**
+     * Starts the countdown once gameplay actually matters (tutorial finished / skipped).
+     */
+    private void startCompositionTimerIfEligible() {
+        if (compositionTimerPausedForTutorial) {
+            return;
+        }
+        if (tutorialOverlayManager != null && tutorialOverlayManager.isShowing()) {
+            return;
+        }
+        if (timer != null) {
+            return;
+        }
+        timer = new Timer();
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                mainHandler.post(() -> {
+                    timeRemaining--;
+                    if (timeRemaining <= 0) {
+                        cancelCompositionTimer();
+                        Toast.makeText(EmailCompositionActivity.this, "Time's up!", Toast.LENGTH_LONG).show();
+                        finish();
+                    }
+                });
+            }
+        }, 1000, 1000);
+    }
+
+    private void notifyEmailTutorial(@NonNull TutorialAction action) {
+        if (tutorialOverlayManager != null && tutorialOverlayManager.isShowing()) {
+            tutorialOverlayManager.onActionPerformed(action);
+        }
+    }
+
+    private void beginEmailGameTutorial(int startStepIndex) {
+        emailGameGuidedSession = true;
+        tutorialOverlayManager = new TutorialOverlayManager(this);
+        buildEmailGameTutorialSteps(tutorialOverlayManager);
+        tutorialOverlayManager
+                .setOnTutorialCompleteListener(() -> {
+                    tutorialOverlayManager = null;
+                    resumeCompositionTimerAfterTutorial();
+                })
+                .setOnTutorialStepListener(new TutorialOverlayManager.OnTutorialStepListener() {
+                    @Override
+                    public void onStepShown(int index, TutorialStepData step) {
+                        TutorialManager.saveTutorialProgressForResume(TutorialFlow.EMAIL_GAME_TUTORIAL, index);
+                    }
+
+                    @Override
+                    public void onStepAdvanced(int index) {
+                        TutorialManager.saveTutorialProgressForResume(TutorialFlow.EMAIL_GAME_TUTORIAL, index + 1);
+                    }
+                });
+        if (startStepIndex <= 0) {
+            tutorialOverlayManager.start();
+        } else {
+            tutorialOverlayManager.startFrom(clampEmailTutorialStep(startStepIndex));
+        }
+    }
+
+    /** Skip control invoked from {@link TutorialOverlayManager}. */
+    public void skipEmailCompositionTutorial() {
+        emailGameTutorialFinished = true;
+        emailGameGuidedSession = false;
+        pendingReturnToWorkAfterTutorial = false;
+        pendingResultsReady = false;
+        compositionTimerPausedForTutorial = false;
+        TutorialManager.markEmailGameTutorialCompleteForWorkPhase();
+        if (tutorialOverlayManager != null) {
+            tutorialOverlayManager.dismiss(true);
+        }
+        tutorialOverlayManager = null;
+        resumeCompositionTimerAfterTutorial();
+    }
+
+    private void buildEmailGameTutorialSteps(@NonNull TutorialOverlayManager mgr) {
+        mgr.addStep(TutorialStepData.builderNoTarget(getString(R.string.tutorial_email_game_intro))
+                .dimMode(false)
+                .position(TutorialStepData.TextPosition.CENTER)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.NONE)
+                .build());
+
+        mgr.addStep(TutorialStepData.builder(R.id.wordBankContainer, getString(R.string.tutorial_email_game_wordbank))
+                .dimMode(true)
+                .position(TutorialStepData.TextPosition.LEFT)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .paddingDp(8f)
+                .requiredAction(TutorialAction.NONE)
+                .build());
+
+        mgr.addStep(TutorialStepData.builder(R.id.emailTemplateContainer, getString(R.string.tutorial_email_game_drag_action))
+                .dimMode(true)
+                .position(TutorialStepData.TextPosition.AUTO)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .paddingDp(8f)
+                .spotlightUnion(R.id.wordBankContainer, R.id.emailTemplateContainer)
+                .requiredAction(TutorialAction.EMAIL_GAME_DRAG_BANK_TO_EMPTY)
+                .build());
+
+        mgr.addStep(TutorialStepData.builder(R.id.emailTemplateContainer, getString(R.string.tutorial_email_game_swap))
+                .dimMode(true)
+                .position(TutorialStepData.TextPosition.AUTO)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .paddingDp(8f)
+                .spotlightUnion(R.id.wordBankContainer, R.id.emailTemplateContainer)
+                .requiredAction(TutorialAction.EMAIL_GAME_SWAP_OR_REPLACE_BLANK)
+                .build());
+
+        mgr.addStep(TutorialStepData.builder(R.id.wordBankContainer, getString(R.string.tutorial_email_game_return))
+                .dimMode(true)
+                .position(TutorialStepData.TextPosition.LEFT)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .paddingDp(8f)
+                .spotlightUnion(R.id.wordBankContainer, R.id.emailTemplateContainer)
+                .requiredAction(TutorialAction.EMAIL_GAME_RETURN_WORD_TO_BANK)
+                .build());
+
+        mgr.addStep(TutorialStepData.builder(R.id.btnClearBlanks, getString(R.string.tutorial_email_game_clear))
+                .dimMode(true)
+                .position(TutorialStepData.TextPosition.TOP)
+                .typewriterDelayMs(12L)
+                .allowSkip(true)
+                .paddingDp(10f)
+                .requiredAction(TutorialAction.EMAIL_GAME_CLEAR_BLANKS)
+                .build());
+
+        mgr.addStep(TutorialStepData.builderNoTarget(getString(R.string.tutorial_email_game_finish))
+                .dimMode(false)
+                .position(TutorialStepData.TextPosition.TOP)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.NONE)
+                .build());
+    }
+
+    /** After the email results popup: training complete, then return-to-work hint. */
+    private void showPostSendTutorialChain() {
+        pauseCompositionTimerForTutorial();
+        tutorialOverlayManager = new TutorialOverlayManager(this);
+        tutorialOverlayManager.addStep(TutorialStepData.builderNoTarget(getString(R.string.tutorial_email_complete))
+                .dimMode(false)
+                .position(TutorialStepData.TextPosition.CENTER)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.NONE)
+                .build());
+        tutorialOverlayManager.addStep(TutorialStepData.builderNoTarget(getString(R.string.tutorial_back_to_main))
+                .dimMode(false)
+                .position(TutorialStepData.TextPosition.CENTER)
+                .allowSkip(true)
+                .requiredAction(TutorialAction.NONE)
+                .build());
+        tutorialOverlayManager.setOnTutorialCompleteListener(() -> {
+            tutorialOverlayManager = null;
+            emailGameTutorialFinished = true;
+            emailGameGuidedSession = false;
+            pendingReturnToWorkAfterTutorial = true;
+        });
+        tutorialOverlayManager.start();
+    }
+
+    /** Returns to work phase without a second sent-email dialog; tutorial already confirmed send. */
+    private void returnGuidedResultsToWorkPhase() {
+        int correctCount = 0;
+        for (int i = 0; i < blankSlots.size(); i++) {
+            BlankSlot slot = blankSlots.get(i);
+            if (slot.isFilled && slot.getFilledWord().equalsIgnoreCase(correctAnswers[i])) {
+                correctCount++;
+            }
+        }
+        String response = pendingResultResponse != null ? pendingResultResponse : "";
+        if (currentEmail != null && currentEmail.isPhishing()) {
+            phishingDetected = response.toLowerCase().contains("phishing")
+                    || response.toLowerCase().contains("suspicious")
+                    || response.toLowerCase().contains("report");
+        }
+        int timeSpent = Math.max(0, timeLimitSeconds - (int) timeRemaining);
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("email_score", pendingResultScore);
+        resultIntent.putExtra("email_completed", true);
+        resultIntent.putExtra("correct_answers", correctCount);
+        resultIntent.putExtra("total_blanks", totalBlanks);
+        resultIntent.putExtra("time_spent", timeSpent);
+        resultIntent.putExtra("ai_assisted", isAiAssisted);
+        resultIntent.putExtra("response_text", response);
+        resultIntent.putExtra("phishing_detected", phishingDetected);
+        resultIntent.putExtra("is_reply_mode", isReplyMode);
+        setResult(RESULT_OK, resultIntent);
+        pendingResultsReady = false;
+        finish();
+    }
+
     private void getCurrentEmail() {
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra("email_data")) {
@@ -371,6 +637,8 @@ public class EmailCompositionActivity extends AppCompatActivity {
                             // Remove the dragged word from word bank if it came from there
                             removeWordFromBank(droppedWord);
 
+                            notifyEmailTutorial(TutorialAction.EMAIL_GAME_DRAG_BANK_TO_EMPTY);
+
                             // Check if all blanks filled
                             if (filledBlanksCount == totalBlanks) {
                                 Toast.makeText(EmailCompositionActivity.this, "All blanks filled! Ready to send.", Toast.LENGTH_SHORT).show();
@@ -396,6 +664,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                                             slot.fill(droppedWord);
                                             Toast.makeText(EmailCompositionActivity.this,
                                                     "Words swapped!", Toast.LENGTH_SHORT).show();
+                                            notifyEmailTutorial(TutorialAction.EMAIL_GAME_SWAP_OR_REPLACE_BLANK);
                                         }
                                     } else {
                                         // Word came from word bank - REPLACE
@@ -407,6 +676,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                                         removeWordFromBank(droppedWord);
                                         Toast.makeText(EmailCompositionActivity.this,
                                                 "Word replaced!", Toast.LENGTH_SHORT).show();
+                                        notifyEmailTutorial(TutorialAction.EMAIL_GAME_SWAP_OR_REPLACE_BLANK);
                                     }
                                 } else {
                                     // Word came from word bank - REPLACE
@@ -415,6 +685,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                                     removeWordFromBank(droppedWord);
                                     Toast.makeText(EmailCompositionActivity.this,
                                             "Word replaced!", Toast.LENGTH_SHORT).show();
+                                    notifyEmailTutorial(TutorialAction.EMAIL_GAME_SWAP_OR_REPLACE_BLANK);
                                 }
                                 updateBlanksCounter();
                             }
@@ -448,6 +719,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                 
                 // Return the word to the word bank
                 addWordToBank(word);
+                notifyEmailTutorial(TutorialAction.EMAIL_GAME_RETURN_WORD_TO_BANK);
             }
         });
         
@@ -505,6 +777,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                                     if (slot.isFilled && slot.getFilledWord().equals(returnedWord)) {
                                         slot.clear();
                                         updateBlanksCounter();
+                                        notifyEmailTutorial(TutorialAction.EMAIL_GAME_RETURN_WORD_TO_BANK);
                                     }
                                 }
                             }
@@ -627,6 +900,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
                 if (filledBlanksCount == totalBlanks) {
                     Toast.makeText(this, "All blanks filled! Ready to send.", Toast.LENGTH_SHORT).show();
                 }
+                notifyEmailTutorial(TutorialAction.EMAIL_GAME_DRAG_BANK_TO_EMPTY);
                 return;
             }
         }
@@ -665,7 +939,15 @@ public class EmailCompositionActivity extends AppCompatActivity {
         btnClearBlanks.setOnClickListener(v -> clearAllBlanks());
         
         // Back button
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> {
+            if (pendingReturnToWorkAfterTutorial && pendingResultsReady) {
+                TutorialManager.markEmailGameTutorialCompleteForWorkPhase();
+                compositionTimerPausedForTutorial = false;
+                returnGuidedResultsToWorkPhase();
+            } else {
+                finish();
+            }
+        });
     }
     
     private void useAIAssist() {
@@ -718,6 +1000,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
         updateBlanksCounter();
         rebuildWordBank();
         Toast.makeText(this, "All blanks cleared and words restored", Toast.LENGTH_SHORT).show();
+        notifyEmailTutorial(TutorialAction.EMAIL_GAME_CLEAR_BLANKS);
     }
     
     private void rebuildWordBank() {
@@ -836,15 +1119,14 @@ public class EmailCompositionActivity extends AppCompatActivity {
     private void sendEmail() {
         // Check if all blanks are filled
         if (filledBlanksCount < totalBlanks) {
-            Toast.makeText(this, "Please fill all blanks before sending!", Toast.LENGTH_LONG).show();
+            if (!isGuidedEmailTutorialBlockingPopups()) {
+                Toast.makeText(this, "Please fill all blanks before sending!", Toast.LENGTH_LONG).show();
+            }
             return;
         }
-        
-        // Stop timer
-        if (timer != null) {
-            timer.cancel();
-        }
-        
+
+        cancelCompositionTimer();
+
         // Build final response
         StringBuilder response = new StringBuilder();
         for (int i = 0; i < blankSlots.size(); i++) {
@@ -854,12 +1136,25 @@ public class EmailCompositionActivity extends AppCompatActivity {
                 response.append(" ");
             }
         }
-        
-        // Calculate score based on correct answers
+
         int score = calculateScore();
-        
-        // Show results
-        showResultsDialog(response.toString(), score);
+
+        if (emailGameGuidedSession && !emailGameTutorialFinished) {
+            pendingResultResponse = response.toString();
+            pendingResultScore = score;
+            pendingResultsReady = true;
+            showResultsDialog(response.toString(), score, this::showPostSendTutorialChain);
+            return;
+        }
+
+        showResultsDialog(response.toString(), score, null);
+    }
+
+    private boolean isGuidedEmailTutorialBlockingPopups() {
+        return emailGameGuidedSession
+                && !emailGameTutorialFinished
+                && (tutorialOverlayManager == null || tutorialOverlayManager.isShowing()
+                || pendingReturnToWorkAfterTutorial);
     }
     
     private int calculateScore() {
@@ -884,24 +1179,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
         
         return baseScore + timeBonus;
     }
-    
-    private void startTimer() {
-        timer = new Timer();
-        timer.scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                mainHandler.post(() -> {
-                    timeRemaining--;
-                    if (timeRemaining <= 0) {
-                        timer.cancel();
-                        Toast.makeText(EmailCompositionActivity.this, "Time's up!", Toast.LENGTH_LONG).show();
-                        finish();
-                    }
-                });
-            }
-        }, 1000, 1000);
-    }
-    
+
     // BlankSlot helper class
     private class BlankSlot {
         int index;
@@ -951,7 +1229,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
         }
     }
     
-    private void showResultsDialog(String response, int score) {
+    private void showResultsDialog(String response, int score, Runnable onContinueAfter) {
         StringBuilder resultsMessage = new StringBuilder();
         resultsMessage.append("Email Sent Successfully!\n\n");
         resultsMessage.append("=== PERFORMANCE ===\n");
@@ -998,13 +1276,16 @@ public class EmailCompositionActivity extends AppCompatActivity {
             .setTitle("Email Results")
             .setMessage(resultsMessage.toString())
             .setPositiveButton("Continue", (dialog, which) -> {
-                // Return results to calling activity
+                if (onContinueAfter != null) {
+                    onContinueAfter.run();
+                    return;
+                }
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra("email_score", score);
                 resultIntent.putExtra("email_completed", true);
                 resultIntent.putExtra("correct_answers", finalCorrectCount);
                 resultIntent.putExtra("total_blanks", totalBlanks);
-                resultIntent.putExtra("time_spent", (120 - timeRemaining));
+                resultIntent.putExtra("time_spent", Math.max(0, timeLimitSeconds - (int) timeRemaining));
                 resultIntent.putExtra("ai_assisted", isAiAssisted);
                 resultIntent.putExtra("response_text", response);
                 resultIntent.putExtra("phishing_detected", phishingDetected);
@@ -1050,6 +1331,17 @@ public class EmailCompositionActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+
+        // Save in-progress tutorial only if not finished/skipped (onPause can run during dismiss)
+        if (!emailGameTutorialFinished
+                && !TutorialManager.isEmailGameTutorialComplete()
+                && tutorialOverlayManager != null
+                && tutorialOverlayManager.isShowing()) {
+            TutorialManager.saveTutorialProgressForResume(
+                    TutorialFlow.EMAIL_GAME_TUTORIAL,
+                    tutorialOverlayManager.getCurrentStepIndex());
+        }
+
         // Cancel timer when paused to prevent background execution
         if (timer != null) {
             timer.cancel();
@@ -1066,6 +1358,7 @@ public class EmailCompositionActivity extends AppCompatActivity {
         // Clean up timer
         if (timer != null) {
             timer.cancel();
+            timer = null;
         }
     }
 }

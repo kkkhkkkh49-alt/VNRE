@@ -1,25 +1,122 @@
 <resources>
     <string name="app_name">VNRE</string>
     <string name="home_phase_title">HOME PHASE</string>
-    <string name="process_video_games">🎮 PROCESS: VIDEO GAMES</string>
-    <string name="process_socialize">👥 PROCESS: SOCIALIZE</string>
-    <string name="process_hobby">🎨 PROCESS: HOBBY</string>
-    <string name="system_shop">🛒 SYSTEM: SHOP</string>
-    <string name="initiate_sleep">😴 INITIATE: SLEEP</string>
+    <string name="process_video_games">PROCESS: VIDEO GAMES</string>
+    <string name="process_socialize">PROCESS: SOCIALIZE</string>
+    <string name="process_hobby">PROCESS: HOBBY</string>
+    <string name="system_shop">SYSTEM: SHOP</string>
+    <string name="initiate_sleep">INITIATE: SLEEP</string>
+
+    <string name="home_day_label">DAY %1$d</string>
+    <string name="home_sanity_label">SANITY: %1$.0f%%</string>
+    <string name="home_energy_label">ENERGY: %1$.0f%%</string>
+    <string name="home_bank_label">BANK: $%1$d</string>
+    <string name="home_shift_pay_hint">Shift pay deposits here after work.</string>
+    <string name="home_shift_deposited">Shift pay deposited: +$%1$d</string>
+    <string name="home_insufficient_bank">INSUFFICIENT BANK FUNDS</string>
+    <string name="home_burnout_toast">Burnout penalty applied!</string>
+    <string name="home_games_info">2.0 hrs | Sanity +%1$.0f</string>
+    <string name="home_activity_exercise">EXERCISE</string>
+    <string name="home_activity_meditate">MEDITATE</string>
+    <string name="home_activity_tv">WATCH TV</string>
+    <string name="home_info_exercise">1.5 hrs | SAN +25 | ENG +10</string>
+    <string name="home_info_meditate">0.5 hrs | SAN +30 | ENG +5</string>
+    <string name="home_info_tv">1.0 hr | SAN +15</string>
+    <string name="home_info_social">2.0 hrs | SAN +35 | BANK -$15</string>
+    <string name="home_info_hobby">1.0 hr | SAN +20 | BANK -$10</string>
 
     <!-- Tutorial Strings -->
     <string name="tutorial_work_document_title">DOCUMENT PROCESSING</string>
-    <string name="tutorial_work_document_message">Welcome to your new job. Each document needs verification.\nCheck for errors in name, date, and ID.\n\nTap MONITOR to open a document, then VERIFY or REJECT it.</string>
+    <string name="tutorial_work_document_message">Verify incoming documents.\nTap the MONITOR to open a file.\nCheck the name, date, and ID for errors, then select VERIFY or REJECT.</string>
     <string name="tutorial_work_sanity_title">MIND YOUR SANITY</string>
-    <string name="tutorial_work_sanity_message">Keep an eye on your SANITY meter.\nMaking mistakes drains sanity.\nIf it hits zero... bad things happen.</string>
+    <string name="tutorial_work_sanity_message">Monitor your SANITY meter.\nMaking mistakes drains your sanity.\nIf it hits zero, you fail.</string>
     <string name="tutorial_work_email_title">COMMUNICATIONS</string>
-    <string name="tutorial_work_email_message">Check your Inbox for priority emails.\nYou have 3 AI Auto-Replies per day.\nSome emails are urgent with deadlines.\nWatch out for phishing attempts!</string>
+    <string name="tutorial_work_email_message">Check your Inbox for priority messages.\nYou have 3 AI Auto-Replies per day.\nWatch out for urgent deadlines and phishing attempts.</string>
     <string name="tutorial_work_clock_title">TIME MANAGEMENT</string>
-    <string name="tutorial_work_clock_message">Time is ticking. Meet your quota before shift ends.\nEvery mistake costs money and sanity.\nStay focused. Don\'t go crazy.</string>
+    <string name="tutorial_work_clock_message">Meet your quota before the shift ends.\nEvery mistake costs money and sanity.\nStay focused.</string>
 
-    <!-- Legacy Tutorial Messages (for compatibility) -->
-    <string name="tutorial_stamping_message">📋 MISSION START: Document Processing\n\nWelcome to your new job. Each document needs verification.\n• Check for errors in name, date, and ID\n• Drag GREEN stamp to approve correct documents\n• Drag RED stamp to reject suspicious ones\n\nYour first document is waiting...</string>
-    <string name="tutorial_emails_message">📧 MISSION UPDATE: Communications\n\nExcellent work! Now check your Inbox.\n• Manual replies cost ENERGY\n• You have 3 AI Auto-Replies (use wisely!)\n• Some emails are urgent - watch for deadlines\n• Phishing attempts exist - stay sharp!\n\nTap the EMAIL MONITOR to begin.</string>
-    <string name="tutorial_clock_message">⏰ MISSION CRITICAL: Time Management\n\nListen carefully:\n• You must meet your daily quota before 5:00 PM\n• Every mistake costs SANITY and MONEY\n• If Sanity hits 0... bad things happen\n• Each day gets progressively harder\n\nStay focused. Don\'t go crazy. Good luck.</string>
-    <string name="tutorial_home_actions_message">🏠 MISSION COMPLETE: Survival Phase\n\nYou survived Day 1! But your Sanity is low.\n• Play games or watch TV to recover Sanity\n• Watch the CLOCK carefully!\n• If you stay up past midnight → NO ENERGY tomorrow\n• Go to SLEEP to start the next day\n\nYour survival depends on balance.</string>
+    <!-- Legacy Tutorial Messages (Improved) -->
+    <string name="tutorial_stamping_message">Review incoming documents carefully.\nCheck the name, date, and ID for mismatches.\nUse the green stamp to approve.\nUse the red stamp to reject.</string>
+
+    <string name="tutorial_emails_message">Check your Inbox for urgent requests.\nManual replies use Energy.\nYou only get 3 AI Auto-Replies each day.\nWatch for scams and missed deadlines.</string>
+
+    <string name="tutorial_clock_message">Reach your daily quota before 5:00 PM.\nMistakes lower your sanity and pay.\nIf sanity reaches zero, the shift ends.</string>
+
+    <string name="tutorial_home_actions_message">Shift complete.\nRelax by playing games or watching TV.\nStaying up late reduces tomorrow\'s Energy.\nSleep to begin the next day.</string>
+
+
+    <!-- New Tutorial Flow Messages (Improved) -->
+    <string name="tutorial_welcome_message">Welcome to your workstation.\nFollow the highlighted steps to learn the basics.\nEvery mistake has consequences.</string>
+
+    <string name="tutorial_day_highlight">This shows your current work day.\nEach new day gets more demanding.\nKeep going as long as you can.</string>
+
+    <string name="tutorial_time_highlight">This clock tracks your shift.\nFinish tasks before time runs out.</string>
+
+    <string name="tutorial_energy_highlight">Manual replies consume Energy.\nEnergy restores every morning.\nUse the COFFEE button to restore energy (LIMITED TO 5 USES).\nUse AI replies when you\'re running low.</string>
+
+    <string name="tutorial_money_highlight">Correct decisions earn credits.\nMistakes will cost you money.\nDon\'t let your balance fall too low.</string>
+
+    <string name="tutorial_sanity_highlight">Mistakes reduce your sanity.\nIf it reaches zero, you fail instantly.</string>
+
+    <string name="tutorial_document_monitor_intro">Open this monitor to review documents.\nProcess requests to meet your quota.</string>
+
+    <string name="tutorial_document_validation">Check the name, date, and ID.\nReject the document if anything is wrong.</string>
+
+    <string name="tutorial_document_approve_hint">Everything looks correct.\nClick APPROVE to accept the document.</string>
+
+    <string name="tutorial_document_reject_hint">This document contains errors.\nClick REJECT to deny the request.</string>
+
+    <string name="tutorial_document_correct">Correct decision.\nCredits earned. Sanity stable.\nNext document incoming.</string>
+
+    <string name="tutorial_document_exit">Click here to close the document\nand return to your desk.</string>
+
+    <string name="tutorial_email_monitor_intro">Open this monitor to handle emails.\nSome messages may contain scams or urgent requests.</string>
+
+    <string name="tutorial_email_open">Click OPEN to access your inbox.\nImportant messages appear first.</string>
+
+    <string name="tutorial_email_select">Select the top email to read it.\nThink carefully before replying.</string>
+
+    <string name="tutorial_email_choices">AI AUTO-REPLY is instant but limited.\nMANUAL REPLY costs Energy.\nChoose the better option.</string>
+
+    <string name="tutorial_email_manual">Click MANUAL to draft a reply.\nDrag words into the empty spaces.</string>
+
+    <string name="tutorial_email_game_intro">Practice drag-and-drop here.\nThe timer stays paused until you finish training.</string>
+
+    <string name="tutorial_email_game_wordbank">Drag words from the bank into the empty slots.\nPress CONTINUE when ready.</string>
+
+    <string name="tutorial_email_game_drag_action">Press and hold a word chip,\nthen drag it into a slot.</string>
+
+    <string name="tutorial_email_game_blanks">Fill every empty slot.\nMake sure the message makes sense.</string>
+
+    <string name="tutorial_email_game_return">Drag a word back to the bank\nor tap the slot to remove it.</string>
+
+    <string name="tutorial_email_game_swap">Drag a new word onto a filled slot\nto replace or swap it.</string>
+
+    <string name="tutorial_email_game_clear">Click CLEAR to reset the draft\nand return all words to the bank.</string>
+
+    <string name="tutorial_email_game_finish">Fill every slot, then tap SEND EMAIL.</string>
+
+    <string name="tutorial_email_complete">Email training complete.\nTap CONTINUE, then press BACK to leave.</string>
+
+    <string name="tutorial_back_to_main">Returning to the workspace.\nTap CONTINUE to confirm.</string>
+
+    <string name="tutorial_complete_message">Orientation complete.\nStay alert and trust your judgment.</string>
+
+    <!-- Email Composition Tutorial -->
+    <string name="tutorial_email_composition_intro">Drag words to the correct slots\nto construct your response.</string>
+
+    <!-- Shift end overlay -->
+    <string name="shift_end_intro">SHIFT END</string>
+    <string name="shift_end_report_title">SHIFT REPORT</string>
+    <string name="shift_end_sanity">SANITY: %1$.0f%%</string>
+    <string name="shift_end_energy">ENERGY: %1$.0f%%</string>
+    <string name="shift_end_money_net">NET CREDITS (SHIFT): $%1$d</string>
+    <string name="shift_end_emails">EMAILS CLOSED: %1$d</string>
+    <string name="shift_end_verify_ok">VERIFY (CORRECT): %1$d</string>
+    <string name="shift_end_reject_ok">REJECT (CORRECT): %1$d</string>
+    <string name="shift_end_home">HOME >></string>
+    <string name="shift_end_you_died">YOU DIED</string>
+    <string name="shift_end_tap_restart">tap anywhere to restart</string>
+
+    <string name="pause_menu_content_description">Pause menu</string>
 </resources>

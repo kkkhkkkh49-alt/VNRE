@@ -1,9 +1,13 @@
 package com.example.vnre;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -83,6 +87,11 @@ public class TutorialOverlayManager {
         return steps.get(currentStepIndex);
     }
 
+    @Nullable
+    public TutorialOverlayView getOverlayView() {
+        return overlayView;
+    }
+
     /**
      * Begin showing the tutorial sequence from the first step.
      */
@@ -127,7 +136,7 @@ public class TutorialOverlayManager {
 
                 @Override
                 public void onSkipClicked() {
-                    dismiss(true);
+                    showSkipConfirmationDialog();
                 }
             });
         }
@@ -149,7 +158,8 @@ public class TutorialOverlayManager {
         }
 
         View anchor = activity.findViewById(android.R.id.content);
-        overlayView.showStep(step, anchor);
+        overlayView.setStepNumbers(currentStepIndex + 1, steps.size());
+        overlayView.showStep(step, anchor, currentStepIndex + 1, steps.size());
 
         if (stepListener != null) {
             stepListener.onStepShown(currentStepIndex, step);
@@ -183,13 +193,48 @@ public class TutorialOverlayManager {
                 }
                 if (!skipped) {
                     notifyComplete();
-                } else {
-                    notifyComplete();
                 }
             });
         } else {
-            notifyComplete();
+            if (!skipped) {
+                notifyComplete();
+            }
         }
+    }
+
+    private void showSkipConfirmationDialog() {
+        // Create checkbox for "Never show tutorial again"
+        CheckBox checkBox = new CheckBox(activity);
+        checkBox.setText("Never show tutorial again");
+        checkBox.setTextColor(0xFFFFFFFF);
+
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 20, 50, 0);
+        layout.addView(checkBox);
+
+        new AlertDialog.Builder(activity)
+            .setTitle("Skip Tutorial?")
+            .setMessage("Are you sure you want to skip the tutorial?")
+            .setView(layout)
+            .setCancelable(false)
+            .setPositiveButton("Yes", (dialog, which) -> {
+                if (checkBox.isChecked()) {
+                    SettingsManager.getInstance(activity).setNeverShowTutorialAgain(true);
+                }
+                if (activity instanceof WorkPhaseActivity) {
+                    ((WorkPhaseActivity) activity).skipTutorialCompletely();
+                } else if (activity instanceof EmailCompositionActivity) {
+                    ((EmailCompositionActivity) activity).skipEmailCompositionTutorial();
+                } else {
+                    dismiss(true);
+                    Toast.makeText(activity, "Tutorial Skipped", Toast.LENGTH_SHORT).show();
+                }
+            })
+            .setNegativeButton("No", (dialog, which) -> {
+                // Do nothing, close dialog
+            })
+            .show();
     }
 
     private void notifyComplete() {
@@ -209,6 +254,13 @@ public class TutorialOverlayManager {
 
     public int getTotalSteps() {
         return steps.size();
+    }
+
+    /**
+     * Retrieve all steps (for serialization if needed)
+     */
+    public List<TutorialStepData> getSteps() {
+        return new ArrayList<>(steps);
     }
 
     /**

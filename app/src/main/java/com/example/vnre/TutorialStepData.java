@@ -2,6 +2,8 @@ package com.example.vnre;
 
 import androidx.annotation.NonNull;
 
+import java.util.Arrays;
+
 /**
  * Immutable data class configuring a single tutorial step.
  * Used by TutorialOverlayView to determine spotlight target,
@@ -14,11 +16,13 @@ public final class TutorialStepData {
     }
 
     public enum TextPosition {
-        AUTO,      // Smart positioning based on screen space
-        TOP,       // Force above target
-        BOTTOM,    // Force below target
-        LEFT,      // Force to left of target
-        RIGHT      // Force to right of target
+        AUTO,       // Smart positioning based on screen space
+        TOP,        // Force above target
+        BOTTOM,     // Force below target
+        LEFT,       // Force to left of target
+        RIGHT,      // Force to right of target
+        CENTER,     // Center of screen (no target)
+        BOTTOM_LEFT // Bottom-left corner (no target)
     }
 
     private final int targetViewId;
@@ -31,6 +35,9 @@ public final class TutorialStepData {
     private final boolean allowSkip;
     private final TutorialAction requiredAction;
     private final boolean requiresAction;
+    private final boolean dimMode;
+    /** When non-null and non-empty, spotlight cut-outs + touch passthrough use the union of these views (screen coords). */
+    private final int[] spotlightUnionViewIds;
 
     private TutorialStepData(Builder builder) {
         this.targetViewId = builder.targetViewId;
@@ -43,6 +50,10 @@ public final class TutorialStepData {
         this.allowSkip = builder.allowSkip;
         this.requiredAction = builder.requiredAction;
         this.requiresAction = builder.requiredAction != TutorialAction.NONE;
+        this.dimMode = builder.dimMode;
+        this.spotlightUnionViewIds = builder.spotlightUnionViewIds != null
+                ? Arrays.copyOf(builder.spotlightUnionViewIds, builder.spotlightUnionViewIds.length)
+                : null;
     }
 
     public int getTargetViewId() {
@@ -85,8 +96,28 @@ public final class TutorialStepData {
         return requiresAction;
     }
 
+    public boolean isDimMode() {
+        return dimMode;
+    }
+
+    /**
+     * Extra views combined into one guided region (multiple spotlight holes).
+     * Null or empty means use only {@link #getTargetViewId()}.
+     */
+    public int[] getSpotlightUnionViewIds() {
+        return spotlightUnionViewIds == null ? null : Arrays.copyOf(spotlightUnionViewIds, spotlightUnionViewIds.length);
+    }
+
+    public boolean hasSpotlightUnion() {
+        return spotlightUnionViewIds != null && spotlightUnionViewIds.length > 0;
+    }
+
     public static Builder builder(int targetViewId, @NonNull String message) {
         return new Builder(targetViewId, message);
+    }
+
+    public static Builder builderNoTarget(@NonNull String message) {
+        return new Builder(0, message);
     }
 
     public static final class Builder {
@@ -99,6 +130,8 @@ public final class TutorialStepData {
         private long typewriterDelayMs = 30L;
         private boolean allowSkip = true;
         private TutorialAction requiredAction = TutorialAction.NONE;
+        private boolean dimMode = true;
+        private int[] spotlightUnionViewIds;
 
         private Builder(int targetViewId, String message) {
             this.targetViewId = targetViewId;
@@ -137,6 +170,24 @@ public final class TutorialStepData {
 
         public Builder requiredAction(TutorialAction action) {
             this.requiredAction = action != null ? action : TutorialAction.NONE;
+            return this;
+        }
+
+        public Builder dimMode(boolean dim) {
+            this.dimMode = dim;
+            return this;
+        }
+
+        /**
+         * Combine multiple views into spotlight holes so players can interact with all of them
+         * while the rest of the screen stays dimmed (e.g. word bank + reply area during drag steps).
+         */
+        public Builder spotlightUnion(int... viewIds) {
+            if (viewIds == null || viewIds.length == 0) {
+                this.spotlightUnionViewIds = null;
+            } else {
+                this.spotlightUnionViewIds = Arrays.copyOf(viewIds, viewIds.length);
+            }
             return this;
         }
 

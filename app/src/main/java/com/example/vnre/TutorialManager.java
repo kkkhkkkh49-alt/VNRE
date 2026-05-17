@@ -2,6 +2,8 @@ package com.example.vnre;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.database.sqlite.SQLiteException;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -79,9 +81,17 @@ public class TutorialManager {
      */
     private static final String PREFS_NAME = "vnre_tutorial_prefs";
     private static final String KEY_STEP_ORDINAL = "tutorial_step_ordinal";
+    private static final String KEY_TUTORIAL_FLOW = "tutorial_flow";
+    private static final String KEY_TUTORIAL_STEP_INDEX = "tutorial_step_index";
+    private static final String KEY_TUTORIAL_FLOW_RESUME = "tutorial_flow_resume";
+    private static final String KEY_TUTORIAL_STEP_RESUME = "tutorial_step_resume";
+    /** Drag-and-drop email composition tutorial finished or skipped — do not show again this run. */
+    private static final String KEY_EMAIL_GAME_TUTORIAL_DONE = "email_game_tutorial_done";
 
     private static Context appContext;
     private static TutorialManager instance;
+    // DB helper instance (lazily created)
+    private static TutorialDatabaseHelper dbHelper;
 
     /**
      * Must be called once (e.g. in Application.onCreate or Activity.onCreate)
@@ -116,13 +126,111 @@ public class TutorialManager {
         prefs.edit().putInt(KEY_STEP_ORDINAL, currentStep.ordinal()).apply();
     }
 
+    public static void saveTutorialFlowState(@NonNull TutorialFlow flow) {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putString(KEY_TUTORIAL_FLOW, flow.name()).apply();
+    }
+
+    @Nullable
+    public static TutorialFlow getSavedTutorialFlowState() {
+        if (appContext == null) return null;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String savedFlow = prefs.getString(KEY_TUTORIAL_FLOW, null);
+        if (savedFlow != null) {
+            try {
+                return TutorialFlow.valueOf(savedFlow);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    public static void clearTutorialFlowState() {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().remove(KEY_TUTORIAL_FLOW).apply();
+    }
+
+    /**
+     * Whether the email drag-and-drop composition tutorial has been completed or skipped.
+     * Persists for the current game run (cleared on {@link #reset()}).
+     */
+    public static boolean isEmailGameTutorialComplete() {
+        if (appContext == null) return false;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getBoolean(KEY_EMAIL_GAME_TUTORIAL_DONE, false);
+    }
+
+    /**
+     * Marks the email composition mini-tutorial done and clears any in-progress resume state
+     * so opening Manual Reply again does not restart the overlay.
+     */
+    public static void markEmailGameTutorialComplete() {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putBoolean(KEY_EMAIL_GAME_TUTORIAL_DONE, true).apply();
+        clearTutorialResumeData();
+    }
+
+    /**
+     * Same as {@link #markEmailGameTutorialComplete()} plus work-phase flow marker so
+     * {@link WorkPhaseActivity} can advance after the first manual reply.
+     */
+    public static void markEmailGameTutorialCompleteForWorkPhase() {
+        markEmailGameTutorialComplete();
+        saveTutorialFlowState(TutorialFlow.EMAIL_COMPLETE);
+    }
+
+    /** Drops stale email-game resume/flow flags without marking the tutorial done. */
+    public static void clearEmailGameTutorialPendingState() {
+        clearTutorialResumeData();
+        TutorialFlow flow = getSavedTutorialFlowState();
+        if (flow == TutorialFlow.EMAIL_GAME_TUTORIAL) {
+            clearTutorialFlowState();
+        }
+        TutorialResumeData resume = getSavedTutorialForResume();
+        if (resume != null && resume.flow == TutorialFlow.EMAIL_GAME_TUTORIAL) {
+            clearTutorialResumeData();
+        }
+    }
+
+    public static void saveTutorialStepIndex(int stepIndex) {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_TUTORIAL_STEP_INDEX, stepIndex).apply();
+    }
+
+    public static int getSavedTutorialStepIndex() {
+        if (appContext == null) return 0;
+        // Check resume data in database first
+        try {
+            if (dbHelper == null) dbHelper = new TutorialDatabaseHelper(appContext);
+            TutorialResumeData d = dbHelper.getProgress();
+            if (d != null) return d.stepIndex;
+        } catch (Exception e) {
+            Log.e("TutorialManager", "Error reading resume data for step index", e);
+        }
+
+        // Fall back to legacy SharedPreferences key
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(KEY_TUTORIAL_STEP_INDEX, 0);
+    }
+
+    public static void clearTutorialStepIndex() {
+        if (appContext == null) return;
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().remove(KEY_TUTORIAL_STEP_INDEX).apply();
+    }
+
     /**
      * Get the singleton instance of TutorialManager.
      * Restores saved step from SharedPreferences if init() was called first.
      *
      * @return The singleton TutorialManager instance
      */
-    public static TutorialManager getInstance() {
+    public static synchronized TutorialManager getInstance() {
         if (instance == null) {
             instance = new TutorialManager();
         }
@@ -197,19 +305,24 @@ public class TutorialManager {
      * 
      * Logic:
      * - Tutorial only runs on Day 1
-     * - Tutorial is inactive once it reaches DONE state
-     * - Tutorial is inactive if player has completed it before and marked as permanently skipped
+     * - Tutorial is inactive if user has checked "never show tutorial again"
+     * - Tutorial is inactive once it reaches DONE state (but can resume on new game unless "never show" is set)
      * 
      * @return true if tutorial is active, false otherwise
      */
     public boolean isTutorialActive() {
         GameManager gameManager = GameManager.getInstance();
         
-        // Tutorial only active on Day 1 and not yet complete
-        // AND player hasn't permanently skipped it before
+        // Check if "never show tutorial again" is set
+        // This persists across all new games
+        SettingsManager settingsManager = SettingsManager.getInstance(appContext);
+        if (settingsManager != null && settingsManager.isNeverShowTutorialAgain()) {
+            return false;
+        }
+        
+        // Tutorial only active on Day 1 and not yet at DONE state
         return gameManager.getCurrentDay() == 1 && 
-               currentStep != TutorialStep.DONE && 
-               !gameManager.isTutorialCompleted();
+               currentStep != TutorialStep.DONE;
     }
     
     /**
@@ -263,6 +376,129 @@ public class TutorialManager {
         return currentStep == TutorialStep.HOME_ACTIONS;
     }
 
+    /**
+     * Advance persisted tutorial step up to (but not past) {@code target} while the day-1 tutorial is active.
+     */
+    public void advanceToStepIfBehind(@NonNull TutorialStep target) {
+        if (!isTutorialActive()) {
+            return;
+        }
+        while (currentStep.ordinal() < target.ordinal() && currentStep != TutorialStep.DONE) {
+            advanceToNextStep();
+        }
+    }
+
+    /** Called when the first work shift ends — hands off to the home-phase tutorial. */
+    public void enterHomePhaseTutorial() {
+        if (!isTutorialActive()) {
+            return;
+        }
+        advanceToStepIfBehind(TutorialStep.HOME_ACTIONS);
+    }
+
+    /** Player finished home tutorial (sleep or dismiss). */
+    public void completeHomeTutorial() {
+        currentStep = TutorialStep.DONE;
+        saveState();
+    }
+
+    // ========== Tutorial State Persistence ==========
+    
+    /**
+     * Save the current tutorial flow and step for resuming later.
+     * Call this when a tutorial is dismissed/interrupted (user backs out of activity).
+     * 
+     * @param flow The current TutorialFlow state to save
+     * @param stepIndex The current step index in the tutorial sequence
+     */
+    public static void saveTutorialProgressForResume(@NonNull TutorialFlow flow, int stepIndex) {
+        if (appContext == null) return;
+        // Try to persist using SQLite DB for atomicity; fall back to SharedPreferences
+        try {
+            if (dbHelper == null) dbHelper = new TutorialDatabaseHelper(appContext);
+            dbHelper.saveProgress(flow.name(), stepIndex);
+            return;
+        } catch (SQLiteException e) {
+            e.printStackTrace();
+        } catch (Exception ignored) {
+        }
+
+        // Fallback: SharedPreferences (still atomic for two keys via same Editor)
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+            .putString(KEY_TUTORIAL_FLOW_RESUME, flow.name())
+            .putInt(KEY_TUTORIAL_STEP_RESUME, stepIndex)
+            .apply();
+    }
+    
+    /**
+     * Get the saved tutorial flow and step for resuming.
+     * Returns null if no tutorial was previously interrupted.
+     * 
+     * @return An object containing {flow, stepIndex} or null if none saved
+     */
+    @Nullable
+    public static TutorialResumeData getSavedTutorialForResume() {
+        if (appContext == null) return null;
+        // Prefer DB persisted resume data
+        try {
+            if (dbHelper == null) dbHelper = new TutorialDatabaseHelper(appContext);
+            TutorialResumeData d = dbHelper.getProgress();
+            if (d != null) return d;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Fallback to SharedPreferences (also migrate prefs->DB if present)
+        SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String savedFlow = prefs.getString(KEY_TUTORIAL_FLOW_RESUME, null);
+        if (savedFlow == null) return null;
+        try {
+            int stepIndex = prefs.getInt(KEY_TUTORIAL_STEP_RESUME, 0);
+            // Migrate to DB so future reads use DB
+            try {
+                if (dbHelper == null) dbHelper = new TutorialDatabaseHelper(appContext);
+                dbHelper.saveProgress(savedFlow, stepIndex);
+                prefs.edit().remove(KEY_TUTORIAL_FLOW_RESUME).remove(KEY_TUTORIAL_STEP_RESUME).apply();
+            } catch (Exception ignored) {}
+            return new TutorialResumeData(TutorialFlow.valueOf(savedFlow), stepIndex);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+    
+    /**
+     * Clear the saved resume data after using it or completing the tutorial.
+     */
+    public static void clearTutorialResumeData() {
+        if (appContext == null) return;
+        try {
+            if (dbHelper == null) dbHelper = new TutorialDatabaseHelper(appContext);
+            dbHelper.clearProgress();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Also clear any legacy SharedPreferences keys
+        try {
+            SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().remove(KEY_TUTORIAL_FLOW_RESUME).remove(KEY_TUTORIAL_STEP_RESUME).apply();
+        } catch (Exception ignored) {}
+    }
+    
+    /**
+     * Container for tutorial resume data (flow + step index)
+     */
+    public static class TutorialResumeData {
+        public final TutorialFlow flow;
+        public final int stepIndex;
+        
+        public TutorialResumeData(@NonNull TutorialFlow flow, int stepIndex) {
+            this.flow = flow;
+            this.stepIndex = stepIndex;
+        }
+    }
+
     // ========== Reset Functionality ==========
     
     /**
@@ -275,9 +511,15 @@ public class TutorialManager {
      */
     public void reset() {
         currentStep = TutorialStep.STAMPING;
+        clearTutorialFlowState();
+        clearTutorialStepIndex();
+        clearTutorialResumeData();
         if (appContext != null) {
             SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            prefs.edit().remove(KEY_STEP_ORDINAL).apply();
+            prefs.edit()
+                    .remove(KEY_STEP_ORDINAL)
+                    .remove(KEY_EMAIL_GAME_TUTORIAL_DONE)
+                    .apply();
         }
         // Also reset the tutorial completed flag in GameManager
         GameManager.getInstance().setTutorialCompleted(false);

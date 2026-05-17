@@ -40,6 +40,9 @@ public class IntroActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_intro);
 
+        GameManager.init(this);
+        TutorialManager.init(this);
+
         // Initialize views
         ivStoryScene = findViewById(R.id.ivStoryScene);
         tvStoryText = findViewById(R.id.tvStoryText);
@@ -119,6 +122,13 @@ public class IntroActivity extends AppCompatActivity {
     }
 
     private void startTypewriter() {
+        // Ensure any existing runnable is cancelled before creating a new one
+        if (typewriterRunnable != null) {
+            typewriterHandler.removeCallbacks(typewriterRunnable);
+            typewriterRunnable = null;
+        }
+
+        isTyping = true;
         typewriterRunnable = new Runnable() {
             @Override
             public void run() {
@@ -161,7 +171,10 @@ public class IntroActivity extends AppCompatActivity {
 
         if (isTyping) {
             // Instantly show full text
-            typewriterHandler.removeCallbacks(typewriterRunnable);
+            if (typewriterRunnable != null) {
+                typewriterHandler.removeCallbacks(typewriterRunnable);
+                typewriterRunnable = null;
+            }
             tvStoryText.setText(currentText);
             isTyping = false;
             // Start auto-advance after instant reveal
@@ -190,6 +203,23 @@ public class IntroActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Restore handler state after app switch
+        if (currentFrameIndex < storyFrames.size()) {
+            if (isTyping) {
+                // Only restart typewriter if there isn't an active runnable already
+                if (typewriterRunnable == null) {
+                    startTypewriter();
+                }
+            } else {
+                // Text was fully displayed, restart auto-advance timer
+                startAutoAdvance();
+            }
+        }
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         // Clean up handlers when paused to prevent leaks
@@ -204,12 +234,17 @@ public class IntroActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Final cleanup (redundant but safe)
+        // Final cleanup to prevent memory leaks
         if (typewriterHandler != null) {
             typewriterHandler.removeCallbacksAndMessages(null);
+            typewriterHandler = null;
         }
         if (autoAdvanceHandler != null) {
             autoAdvanceHandler.removeCallbacksAndMessages(null);
+            autoAdvanceHandler = null;
         }
+        
+        // Clear view references
+        ivStoryScene = null;
     }
 }

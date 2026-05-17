@@ -5,133 +5,204 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#050505"
+    android:background="#000000"
     tools:context=".WorkPhaseActivity">
 
-    <!-- ASCII Office Background (First Person Perspective) -->
+    <!-- LAYER 0: BOTTOM LAYER - CCTV and static (drawn first, behind everything) -->
+
     <ImageView
-        android:id="@+id/ivOfficeBackground"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0.35"
+        android:id="@+id/ivCctvView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/cctvview01"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="395:182"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.38"
+        app:layout_constraintWidth_default="percent"
+        app:layout_constraintWidth_percent="0.60"
+        android:elevation="0dp" />
+
+    <!-- LAYER 1: MONITOR FRAME - ivBackground1 (physical monitor, above CCTV/static) -->
+
+    <ImageView
+        android:id="@+id/ivBackground1"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_ascii_office"
-        app:layout_constraintTop_toTopOf="parent"
+        android:src="@drawable/background1"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- Dark overlay for contrast with UI elements -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#40000000"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintVertical_bias="0.0"
+        android:elevation="1dp" />
 
-    <LinearLayout
+    <com.example.vnre.TvStaticNoiseView
+        android:id="@+id/tvStaticTransition"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/ivBackground1"
+        app:layout_constraintEnd_toEndOf="@id/ivBackground1"
+        app:layout_constraintStart_toStartOf="@id/ivBackground1"
+        app:layout_constraintTop_toTopOf="@id/ivBackground1"
+        android:elevation="0.5dp" />
+
+    <!-- LAYER 2: CHARACTER MODEL - above monitor frame -->
+    <ImageView
+        android:id="@+id/ivCharacterModel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/model01"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.5"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintWidth_default="percent"
+        app:layout_constraintWidth_percent="0.3"
+        app:layout_constraintHeight_default="percent"
+        app:layout_constraintHeight_percent="0.3"
+        android:elevation="2dp" />
+
+    <!-- LAYER 3+: ALL UI ELEMENTS - above monitor frame (elevation > 1dp) -->
+    <!-- Status Bar - HIGH ELEVATION (500dp) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/statusBar"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/status_bar_height"
-        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/status_bar_height"
         android:padding="@dimen/status_bar_padding"
-        android:background="#99000000"
+        android:elevation="500dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/statusDateTimeColumn"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-            <!-- Left side: Day and Time stacked -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvDay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:shadowColor="#000000"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="1"
+                android:text="DAY 1"
+                android:textColor="#ffffff"
+                android:textSize="@dimen/small_text_size"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvDay"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DAY 1"
-                    android:textColor="#ffffff"
-                    android:textSize="@dimen/small_text_size"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvClock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="12:00 AM"
-                    android:textColor="#ffffff"
-                    android:textSize="@dimen/medium_text_size"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Middle: Stats -->
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvClock"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginStart="20dp">
-
-                <TextView
-                    android:id="@+id/tvSanity"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SANITY: 100%"
-                    android:textColor="#60a5fa"
-                    android:textSize="@dimen/small_text_size"
-                    android:layout_marginEnd="@dimen/medium_margin" />
-
-                <TextView
-                    android:id="@+id/tvMoney"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="$0"
-                    android:textColor="#93c5fd"
-                    android:textSize="@dimen/small_text_size"
-                    android:layout_marginEnd="@dimen/medium_margin" />
-
-                <TextView
-                    android:id="@+id/tvEnergy"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ENERGY: 100%"
-                    android:textColor="#dbeafe"
-                    android:textSize="@dimen/small_text_size" />
-            </LinearLayout>
-
-            <!-- Right side: Pause button -->
-            <Button
-                android:id="@+id/btnPause"
-                android:layout_width="40dp"
-                android:layout_height="35dp"
-                android:text="||"
-                android:textColor="#93c5fd"
-                android:textSize="24sp"
-                android:background="@drawable/bg_outlined_button"
-                android:stateListAnimator="@null" />
-
+                android:shadowColor="#000000"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="1"
+                android:text="12:00 AM"
+                android:textColor="#ffffff"
+                android:textSize="@dimen/medium_text_size"
+                android:textStyle="bold" />
         </LinearLayout>
-    </LinearLayout>
 
-    <!-- LEFT TRIGGER (Maintenance Panel Trigger) -->
+        <LinearLayout
+            android:id="@+id/statusStatsRow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/small_margin"
+            android:layout_marginEnd="@dimen/small_margin"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/btnPause"
+            app:layout_constraintStart_toEndOf="@+id/statusDateTimeColumn"
+            app:layout_constraintTop_toTopOf="parent">
 
-    <!-- RIGHT TRIGGER (Monitor Trigger) -->
+            <TextView
+                android:id="@+id/tvSanity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/medium_margin"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="SANITY: 100%"
+                android:textColor="#60a5fa"
+                android:textSize="@dimen/small_text_size" />
 
+            <TextView
+                android:id="@+id/tvMoney"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/medium_margin"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="$0"
+                android:textColor="#93c5fd"
+                android:textSize="@dimen/small_text_size" />
+
+            <TextView
+                android:id="@+id/tvEnergy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="ENERGY: 100%"
+                android:textColor="#dbeafe"
+                android:textSize="@dimen/small_text_size" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnPause"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_status_pause_button"
+            android:contentDescription="@string/pause_menu_content_description"
+            android:gravity="center"
+            android:letterSpacing="0.02"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            android:text="||"
+            android:textColor="#ffffff"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:elevation="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- HUD EMAIL BUTTON - HIGH ELEVATION (500dp) -->
     <Button
         android:id="@+id/btnViewEmail"
         android:layout_width="180dp"
         android:layout_height="48dp"
         android:layout_marginStart="128dp"
-        android:background="@drawable/bg_outlined_button"
+        android:background="#4d2563eb"
+        android:elevation="500dp"
+        android:translationZ="500dp"
+        android:stateListAnimator="@null"
         android:text="================"
-        android:textColor="#60a5fa"
+        android:textColor="#ffffff"
         android:textSize="@dimen/button_text_size_small"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -139,67 +210,191 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="1.0" />
 
+    <!-- HUD COFFEE BUTTON - HIGH ELEVATION (500dp) -->
+    <Button
+        android:id="@+id/btnCoffeeBreak"
+        android:layout_width="@dimen/coffee_button_width"
+        android:layout_height="@dimen/coffee_button_height"
+        android:layout_margin="@dimen/medium_margin"
+        android:background="#4dea580c"
+        android:elevation="500dp"
+        android:translationZ="500dp"
+        android:stateListAnimator="@null"
+        android:text="☕"
+        android:textColor="#ffffff"
+        android:textSize="@dimen/large_text_size"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- SMALL COFFEE USAGE COUNTER - DIRECTLY CONSTRAINED TO TOP-LEFT OF COFFEE BUTTON -->
+    <TextView
+        android:id="@+id/tvCoffeeUses"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="5"
+        android:textColor="#ffffff"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:background="#00000080"
+        android:paddingStart="3dp"
+        android:paddingEnd="3dp"
+        android:elevation="501dp"
+        android:translationZ="501dp"
+        app:layout_constraintTop_toTopOf="@+id/btnCoffeeBreak"
+        app:layout_constraintStart_toStartOf="@+id/btnCoffeeBreak" />
+
+    <!-- HUD DOCUMENT BUTTON - HIGH ELEVATION (500dp) -->
     <Button
         android:id="@+id/btnViewDocument"
         android:layout_width="48dp"
         android:layout_height="180dp"
-        android:background="@drawable/bg_outlined_button"
+        android:layout_marginEnd="4dp"
+        android:background="#4d10b981"
+        android:elevation="500dp"
+        android:translationZ="500dp"
+        android:stateListAnimator="@null"
         android:text="MONITOR"
-        android:textColor="#93c5fd"
-        android:textStyle="bold"
+        android:textColor="#ffffff"
         android:textSize="@dimen/button_text_size_small"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/statusBar" />
+        app:layout_constraintTop_toBottomOf="@+id/statusBar"
+        app:layout_constraintVertical_bias="0.543" />
 
-    <!-- DOCUMENT MONITOR OVERLAY (Camera Style) -->
+    <!-- Coffee Animation Container -->
+    <LinearLayout
+        android:id="@+id/coffeeAnimationContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/medium_margin"
+        android:minWidth="200dp"
+        android:background="@drawable/bg_coffee_break_panel"
+        android:elevation="220dp"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCoffeeEmoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingEnd="8dp"
+                android:shadowColor="#000000"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="1"
+                android:text="☕"
+                android:textColor="#fb923c"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCoffeeLoading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="Brewing…"
+                android:textColor="#fef3c7"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pbCoffeeLoading"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:minHeight="6dp"
+            android:progress="0"
+            android:progressDrawable="@drawable/coffee_progress_horizontal" />
+    </LinearLayout>
+
+    <!-- Document Monitor Overlay -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/documentSection"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="#000000"
-        android:visibility="gone"
         android:clickable="true"
-        android:focusable="true"
         android:elevation="100dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:focusable="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/ivDocumentMonitor"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:scaleType="fitXY"
             android:alpha="1.0"
-            app:layout_constraintTop_toTopOf="parent"
+            android:scaleType="fitXY"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- UI Container - All UI elements that show/hide together -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/documentContentOverlay"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:padding="16dp"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toTopOf="parent">
 
-            <!-- RESUME STYLE INFO BOX -->
+            <TextView
+                android:id="@+id/tvNoProfilesText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No profiles to check"
+                android:textColor="#808080"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.5"
+                app:layout_constraintHorizontal_bias="0.5"
+                android:visibility="gone" />
+
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/resumeContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:background="#cc000000"
                 android:padding="16dp"
-                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintWidth_percent="0.7">
 
                 <ImageView
@@ -215,56 +410,56 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="16dp"
+                    android:orientation="vertical"
+                    app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/ivApplicantPhoto"
-                    app:layout_constraintTop_toTopOf="@+id/ivApplicantPhoto"
-                    app:layout_constraintEnd_toEndOf="parent">
+                    app:layout_constraintTop_toTopOf="@+id/ivApplicantPhoto">
 
                     <TextView
                         android:id="@+id/tvApplicantName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
                         android:text="NAME: ---"
                         android:textColor="#ffffff"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:fontFamily="monospace" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvDate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="monospace"
                         android:text="DATE: ---"
                         android:textColor="#ffffff"
-                        android:textSize="14sp"
-                        android:fontFamily="monospace"
-                        android:layout_marginTop="8dp" />
+                        android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/tvIdNumber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="monospace"
                         android:text="ID: ---"
                         android:textColor="#ffffff"
-                        android:textSize="14sp"
-                        android:fontFamily="monospace"
-                        android:layout_marginTop="4dp" />
+                        android:textSize="14sp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#66ffffff"
                         android:layout_marginTop="12dp"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginBottom="12dp"
+                        android:background="#66ffffff" />
 
                     <TextView
+                        android:id="@+id/tvStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="STATUS: PENDING VERIFICATION"
                         android:textColor="#00ff00"
-                        android:textSize="12sp"
-                        android:fontFamily="monospace" />
+                        android:textSize="12sp" />
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -277,531 +472,622 @@
                 app:layout_constraintEnd_toEndOf="parent">
 
                 <TextView
-                        android:id="@+id/btnApprove"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="VERIFY"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="#10b981"
-                        android:fontFamily="monospace"
-                        android:padding="8dp"
-                        android:layout_marginBottom="@dimen/spacing_2"
-                        android:clickable="true"
-                        android:focusable="true" />
+                    android:id="@+id/btnApprove"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_2"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="monospace"
+                    android:padding="8dp"
+                    android:text="VERIFY"
+                    android:textColor="#10b981"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                        android:id="@+id/btnReject"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="REJECT"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="#ef4444"
-                        android:fontFamily="monospace"
-                        android:padding="8dp"
-                        android:clickable="true"
-                        android:focusable="true" />
+                    android:id="@+id/btnReject"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="monospace"
+                    android:padding="8dp"
+                    android:text="REJECT"
+                    android:textColor="#ef4444"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/btnExitMonitor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="monospace"
+                android:padding="8dp"
                 android:text="EXIT"
                 android:textColor="#6b7280"
                 android:textSize="11sp"
-                android:fontFamily="monospace"
-                android:padding="8dp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                android:clickable="true"
-                android:focusable="true" />
+                app:layout_constraintStart_toStartOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- MAINTENANCE PANEL OVERLAY (Inbox/Send Email) -->
+    <!-- Email/ Maintenance Panel Overlay -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/emailSection"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="#000000"
-        android:visibility="gone"
         android:clickable="true"
-        android:focusable="true"
         android:elevation="100dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:focusable="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/ivEmailStatic"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:scaleType="fitXY"
-            android:alpha="1.0"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="-40dp"
-            app:layout_constraintWidth_percent="0.8"
-            app:layout_constraintTop_toTopOf="parent"
+            android:alpha="1.0"
+            android:scaleType="fitXY"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.8" />
 
-        <!-- Container to center content inside the monitor -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/emailContentOverlay"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:padding="16dp"
-            app:layout_constraintWidth_percent="0.78"
-            app:layout_constraintHeight_percent="0.90"
-            app:layout_constraintTop_toTopOf="parent"
+            android:translationY="-10dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_percent="0.90"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.5"
-            android:translationY="-10dp">
+            app:layout_constraintWidth_percent="0.78">
 
-            <!-- Main Maintenance View -->
             <LinearLayout
                 android:id="@+id/maintenanceMainView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
 
-                <!-- Maintenance Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center"
                     android:background="#cc000000"
+                    android:gravity="center"
+                    android:orientation="horizontal"
                     android:padding="5dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
                         android:text="MAINTENANCE TERMINAL"
                         android:textColor="#ffffff"
                         android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:fontFamily="monospace" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Inbox System -->
                 <LinearLayout
                     android:id="@+id/rowInbox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
+                    android:layout_marginTop="16dp"
                     android:background="#66000000"
-                    android:padding="8dp"
-                    android:layout_marginTop="16dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="monospace"
                         android:text="INBOX TERMINAL"
                         android:textColor="#a0a0a0"
-                        android:textSize="12sp"
-                        android:fontFamily="monospace" />
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvInboxCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="15dp"
+                        android:fontFamily="monospace"
                         android:text="0 EMAILS"
                         android:textColor="#00ff00"
-                        android:textSize="10sp"
-                        android:fontFamily="monospace"
-                        android:layout_marginEnd="15dp" />
+                        android:textSize="10sp" />
 
                     <TextView
                         android:id="@+id/btnOpenInbox"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="OPEN"
-                        android:textColor="#ffffff"
-                        android:textSize="13sp"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:fontFamily="monospace"
                         android:padding="8dp"
-                        android:clickable="true"
-                        android:focusable="true" />
+                        android:text="OPEN"
+                        android:textColor="#ffffff"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvAiCharges"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
                     android:text="AI ASSIST: 3/3"
                     android:textColor="#ffd700"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace"
-                    android:layout_marginTop="8dp" />
+                    android:textSize="12sp" />
 
-                <!-- Reboot System -->
                 <LinearLayout
                     android:id="@+id/rowReboot"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
+                    android:layout_marginTop="6dp"
                     android:background="#66000000"
-                    android:padding="8dp"
-                    android:layout_marginTop="6dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="monospace"
                         android:text="REBOOT COMMUNICATIONS"
                         android:textColor="#a0a0a0"
-                        android:textSize="12sp"
-                        android:fontFamily="monospace" />
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/btnRebootAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="REBOOT"
-                        android:textColor="#ffffff"
-                        android:textSize="13sp"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:fontFamily="monospace"
                         android:padding="8dp"
-                        android:clickable="true"
-                        android:focusable="true" />
+                        android:text="REBOOT"
+                        android:textColor="#ffffff"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Exit Button at Bottom Left -->
                 <TextView
                     android:id="@+id/btnExitMaintenance"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="EXIT"
-                    android:textColor="#6b7280"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:padding="8dp"
-                    android:layout_marginTop="12dp"
                     android:layout_gravity="start"
-                    android:clickable="true"
-                    android:focusable="true" />
-
-        </LinearLayout>
-
-        <!-- Email List View -->
-        <LinearLayout
-            android:id="@+id/emailListView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
-
-            <!-- Email List Header -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="#cc000000"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="INBOX TERMINAL"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
-
-                <TextView
-                    android:id="@+id/tvInboxStatusList"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ONLINE"
-                    android:textColor="#00ff00"
-                    android:fontFamily="monospace"
-                    android:layout_marginEnd="15dp" />
-
-                <TextView
-                    android:id="@+id/btnBackToMain"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="BACK"
-                    android:textColor="#a0a0a0"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:padding="8dp"
-                    android:clickable="true"
-                    android:focusable="true" />
-            </LinearLayout>
-
-            <!-- Email List Container -->
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#66000000"
-                android:padding="8dp">
-
-                <LinearLayout
-                    android:id="@+id/emailListContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </ScrollView>
-
-        </LinearLayout>
-
-        <!-- Email View (Hidden by default) -->
-        <LinearLayout
-            android:id="@+id/emailView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:padding="16dp">
-
-            <!-- Email Header -->
-            <LinearLayout
-                android:id="@+id/emailHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="#cc000000"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tvEmailSubject"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="SUBJECT: ---"
-                    android:textColor="#ffffff"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
-
-                <TextView
-                    android:id="@+id/tvEmailSender"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="FROM: ---"
-                    android:textColor="#a0a0a0"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace"
-                    android:layout_marginTop="8dp" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#66ffffff"
-                    android:layout_marginTop="12dp" />
-            </LinearLayout>
-
-            <!-- Email Body -->
-            <ScrollView
-                android:id="@+id/emailBodyScroll"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#66000000"
-                android:padding="16dp"
-                android:layout_marginTop="8dp">
-
-                <TextView
-                    android:id="@+id/tvEmailBody"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Email content..."
-                    android:textColor="#ffffff"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="4dp" />
-            </ScrollView>
-
-            <!-- Email Info Panel -->
-            <LinearLayout
-                android:id="@+id/emailInfoPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="#cc000000"
-                android:padding="12dp"
-                android:layout_marginTop="8dp">
-
-                <TextView
-                    android:id="@+id/tvEmailAttachment"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text=""
-                    android:textColor="#ffd700"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvEmailUrgency"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text=""
-                    android:textColor="#ff6b6b"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvEmailWarning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text=""
-                    android:textColor="#ff4444"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <!-- Email Actions (Bottom Right) -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_gravity="end"
-                android:layout_marginTop="12dp">
-
-                <TextView
-                    android:id="@+id/btnCheckAttachment"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CHECK"
-                    android:textColor="#ffd700"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:padding="8dp"
+                    android:layout_marginTop="12dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/btnAiReply"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AI REPLY"
-                    android:textColor="#10b981"
-                    android:textSize="11sp"
                     android:fontFamily="monospace"
                     android:padding="8dp"
-                    android:layout_marginStart="8dp"
-                    android:clickable="true"
-                    android:focusable="true" />
-
-                <TextView
-                    android:id="@+id/btnManualReply"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="MANUAL"
-                    android:textColor="#ffffff"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:padding="8dp"
-                    android:layout_marginStart="8dp"
-                    android:clickable="true"
-                    android:focusable="true" />
-
-                <TextView
-                    android:id="@+id/btnBackToMaintenance"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="BACK"
-                    android:textColor="#a0a0a0"
-                    android:textSize="11sp"
-                    android:fontFamily="monospace"
-                    android:padding="8dp"
-                    android:layout_marginStart="8dp"
-                    android:clickable="true"
-                    android:focusable="true" />
+                    android:text="EXIT"
+                    android:textColor="#6b7280"
+                    android:textSize="11sp" />
             </LinearLayout>
-        </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/emailListView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#cc000000"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:text="INBOX TERMINAL"
+                        android:textColor="#ffffff"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvInboxStatusList"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="15dp"
+                        android:fontFamily="monospace"
+                        android:text="ONLINE"
+                        android:textColor="#00ff00" />
+
+                    <TextView
+                        android:id="@+id/btnBackToMain"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="BACK"
+                        android:textColor="#a0a0a0"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="#66000000"
+                    android:padding="8dp">
+
+                    <LinearLayout
+                        android:id="@+id/emailListContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/emailView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#cc000000"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvEmailSubject"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="SUBJECT: ---"
+                        android:textColor="#ffffff"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvEmailSender"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="monospace"
+                        android:text="FROM: ---"
+                        android:textColor="#a0a0a0"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="12dp"
+                        android:background="#66ffffff" />
+                </LinearLayout>
+
+                <ScrollView
+                    android:id="@+id/emailBodyScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:background="#66000000"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvEmailBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Email content..."
+                        android:textColor="#ffffff"
+                        android:textSize="12sp" />
+                </ScrollView>
+
+                <LinearLayout
+                    android:id="@+id/emailInfoPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="#cc000000"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvEmailAttachment"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text=""
+                        android:textColor="#ffd700"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvEmailUrgency"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text=""
+                        android:textColor="#ff6b6b"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvEmailWarning"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text=""
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnCheckAttachment"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="CHECK"
+                        android:textColor="#ffd700"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/btnAiReply"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="AI REPLY"
+                        android:textColor="#10b981"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/btnManualReply"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="MANUAL"
+                        android:textColor="#ffffff"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/btnBackToMaintenance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="BACK"
+                        android:textColor="#a0a0a0"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Coffee Break Button -->
-    <Button
-        android:id="@+id/btnCoffeeBreak"
-        android:layout_width="@dimen/coffee_button_width"
-        android:layout_height="@dimen/coffee_button_height"
-        android:layout_margin="@dimen/medium_margin"
-        android:background="@drawable/bg_outlined_button"
-        android:text="☕"
-        android:textColor="#f97316"
-        android:textSize="@dimen/large_text_size"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+    <!-- Shift End Screen -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/shiftEndRoot"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#000000"
+            android:elevation="960dp"
+            android:translationZ="960dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Tutorial Overlay -->
-    <FrameLayout
-        android:id="@+id/tutorialOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#cc000000"
-        android:visibility="gone"
-        android:elevation="100dp">
-
-        <!-- Skip Tutorial Button (Top Right, No Background) -->
         <TextView
-            android:id="@+id/btnSkipTutorial"
+            android:id="@+id/tvShiftEndIntro"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:text="Skip Tutorial ->"
-            android:textColor="#a0a0a0"
-            android:textSize="14sp"
-            android:padding="8dp"
-            android:clickable="true"
-            android:focusable="true" />
+            android:text="SHIFT COMPLETE"
+            android:textColor="#ffffff"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@+id/shiftEndPanelInner"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.2" />
 
         <LinearLayout
-            android:layout_width="@dimen/overlay_width"
+            android:id="@+id/shiftEndPanelInner"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:background="#cc000000"
+            android:padding="16dp"
             android:orientation="vertical"
-            android:layout_gravity="center"
-            android:padding="@dimen/medium_padding"
-            android:background="#16213e">
-            <TextView
-                android:id="@+id/tvTutorialMessage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="..."
-                android:textColor="#ffffff"
-                android:layout_marginBottom="@dimen/medium_margin" />
-            <Button
-                android:id="@+id/btnTutorialDismiss"
+            app:layout_constraintBottom_toTopOf="@+id/btnShiftEndHome"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvShiftEndIntro"
+            app:layout_constraintVertical_bias="0.5">
+
+            <LinearLayout
+                android:id="@+id/shiftEndSuccessContent"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_medium"
-                android:text="GOT IT"
-                android:background="#4ade80" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvShiftReportTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="SHIFT REPORT"
+                    android:textColor="#ffffff"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultSanity"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:text="SANITY: 75%"
+                    android:textColor="#60a5fa"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultEnergy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="ENERGY: 25%"
+                    android:textColor="#dbeafe"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultMoney"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="EARNINGS: $50"
+                    android:textColor="#93c5fd"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultEmails"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="EMAILS PROCESSED: 5"
+                    android:textColor="#10b981"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultVerifyOk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="VERIFIED: 2"
+                    android:textColor="#10b981"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvShiftResultRejectOk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="REJECTED: 1"
+                    android:textColor="#ef4444"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/shiftFailContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvYouDied"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="YOU HAVE FAILED"
+                    android:textColor="#ef4444"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/tvClickRestart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="monospace"
+                    android:text="Your sanity or energy reached critical levels."
+                    android:textColor="#ffffff"
+                    android:textSize="12sp"
+                    android:gravity="center" />
+            </LinearLayout>
         </LinearLayout>
-    </FrameLayout>
+
+        <Button
+            android:id="@+id/btnShiftEndHome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="48dp"
+            android:background="@drawable/bg_status_pause_button"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="RETURN HOME"
+            android:textColor="#ffffff"
+            android:textSize="14sp"
+            android:elevation="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Professional CRT Overlay - Always on top -->
     <com.example.vnre.CRTOverlayView
         android:id="@+id/crtOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.4"
+        android:alpha="0.3"
         android:visibility="visible"
-        android:elevation="200dp" />
+        android:elevation="999dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

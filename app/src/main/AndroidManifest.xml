@@ -35,15 +35,7 @@
             android:exported="false"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".CoffeeBreakActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" />
-        <activity
             android:name=".EmailCompositionActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".ShiftCompleteActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
     </application>

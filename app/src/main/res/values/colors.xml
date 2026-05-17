@@ -27,4 +27,14 @@
     <!-- CRT Effect -->
     <color name="crt_scanline">#1AFFFFFF</color>
     <color name="crt_vignette">#CC000000</color>
+
+    <!-- Work phase shift end overlay (blue family, matches status HUD) -->
+    <color name="shift_end_scrim">#E60A0F1C</color>
+    <color name="shift_end_fail_scrim">#CC0A0F1C</color>
+    <color name="shift_end_panel_surface">#CC16213E</color>
+    <color name="bg_shift_end_panel">#CC16213E</color>
+    <color name="shift_end_panel_border">#8060A5FA</color>
+    <color name="shift_end_line_bright">#DBEAFE</color>
+    <color name="shift_end_intro_glow">#BFDBFE</color>
+    <color name="shift_end_home_btn_fill">#4D2563EB</color>
 </resources>

@@ -159,9 +159,8 @@ public class ShopDialog extends Dialog {
      */
     private void attemptPurchase(int cost, Runnable onSuccess) {
         // Check if player has enough money
-        if (gameManager.getMoney() >= cost) {
-            // Deduct cost
-            gameManager.setMoney(gameManager.getMoney() - cost);
+        if (gameManager.getBankBalance() >= cost) {
+            gameManager.modifyBankBalance(-cost);
 
             // Play purchase sound
             playPurchaseSound();
@@ -188,7 +187,7 @@ public class ShopDialog extends Dialog {
      * Update the money display TextView
      */
     private void updateMoneyDisplay() {
-        tvPlayerMoney.setText(String.format("Money: $%d", gameManager.getMoney()));
+        tvPlayerMoney.setText(getContext().getString(R.string.home_bank_label, gameManager.getBankBalance()));
     }
 
     /**

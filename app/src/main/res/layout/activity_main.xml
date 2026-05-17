@@ -3,8 +3,40 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/main_menu_background">
+    android:background="#000000">
 
+    <!-- BEGIN MAIN MENU CCTV LAYER GROUP - CONTAINER FOR CCTV AND STATIC ONLY -->
+    <!-- This container holds ONLY the CCTV background and its static overlay
+         All menu UI (buttons, logos, etc) is outside this container and overlays on top -->
+    <FrameLayout
+        android:id="@+id/cctvContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="0dp">
+
+        <!-- Base Layer: Main CCTV background feed -->
+        <ImageView
+            android:id="@+id/ivMainCctvBackground"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:contentDescription=""
+            android:scaleType="centerCrop"
+            android:visibility="invisible"
+            android:elevation="0dp" />
+
+        <!-- Static view - ONLY above the CCTV feed, NEVER covers buttons or menu UI -->
+        <com.example.vnre.TvStaticNoiseView
+            android:id="@+id/tvStaticTransition"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="gone"
+            android:elevation="1dp" />
+
+    </FrameLayout>
+    <!-- END MAIN MENU CCTV LAYER GROUP -->
     <!-- Center logo for intro animation -->
     <ImageView
         android:id="@+id/logoCenter"
@@ -96,7 +128,7 @@
         <Button
             android:id="@+id/btnStartGame"
             style="@style/PauseMenuButton"
-            android:text="Start Game"
+            android:text="New Game"
             android:alpha="0" />
 
         <Button
@@ -143,12 +175,14 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Professional CRT Overlay - Always on top -->
+    <!-- Professional CRT Overlay -->
     <com.example.vnre.CRTOverlayView
         android:id="@+id/crtOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0.4"
         android:visibility="visible" />
+
+
 
 </FrameLayout>

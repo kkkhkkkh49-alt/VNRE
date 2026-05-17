@@ -65,13 +65,30 @@ public class GlitchEffect {
     public static void startRecurringGlitch(final View view, final int minDelayMs, final int maxDelayMs) {
         if (view == null) return;
 
-        view.postDelayed(new Runnable() {
+        stopRecurringGlitch(view);
+
+        Runnable loop = new Runnable() {
             @Override
             public void run() {
+                if (!view.isAttachedToWindow()) {
+                    return;
+                }
                 applyGlitch(view);
                 int nextDelay = random.nextInt(maxDelayMs - minDelayMs) + minDelayMs;
                 view.postDelayed(this, nextDelay);
             }
-        }, random.nextInt(maxDelayMs));
+        };
+        view.setTag(loop);
+        view.postDelayed(loop, random.nextInt(maxDelayMs));
+    }
+
+    /** Cancels pending recurring glitch callbacks for the view. */
+    public static void stopRecurringGlitch(final View view) {
+        if (view == null) return;
+        Object tag = view.getTag();
+        if (tag instanceof Runnable) {
+            view.removeCallbacks((Runnable) tag);
+            view.setTag(null);
+        }
     }
 }
